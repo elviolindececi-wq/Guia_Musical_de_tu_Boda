@@ -4709,6 +4709,7 @@ function WeatherWidget({fechaBoda, ciudad}){
     if(!fechaBoda || !ciudad) return;
     const fetch_wx = async()=>{
       setLoading(true); setErr(null);
+      let diffDays = null;
       try{
         const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ciudad)}&count=1&language=es&format=json`);
         const geoData = await geo.json();
@@ -4716,23 +4717,78 @@ function WeatherWidget({fechaBoda, ciudad}){
         const {latitude:lat, longitude:lon, name, country} = geoData.results[0];
         const weddingDate = new Date(fechaBoda+"T12:00:00");
         const today = new Date();
-        const diffDays = Math.round((weddingDate-today)/(1000*60*60*24));
+        diffDays = Math.round((weddingDate-today)/(1000*60*60*24));
         if(diffDays >= 0 && diffDays <= 16){
           const fc = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto&forecast_days=16`);
           const fcData = await fc.json();
-          const idx = fcData.daily.time.indexOf(fechaBoda);
-          if(idx>=0) setWx({type:"forecast",name,country,diffDays,tmax:fcData.daily.temperature_2m_max[idx],tmin:fcData.daily.temperature_2m_min[idx],rain:fcData.daily.precipitation_sum[idx],code:fcData.daily.weather_code[idx]});
+          const fcDaily = fcData?.daily;
+          if(
+            !fc.ok ||
+            !Array.isArray(fcDaily?.time) ||
+            !Array.isArray(fcDaily?.temperature_2m_max) ||
+            !Array.isArray(fcDaily?.temperature_2m_min) ||
+            !Array.isArray(fcDaily?.precipitation_sum) ||
+            !Array.isArray(fcDaily?.weather_code)
+          ){
+            throw new Error("weather_unavailable");
+          }
+          const idx = fcDaily.time.indexOf(fechaBoda);
+          if(idx < 0) throw new Error("weather_unavailable");
+          setWx({
+            type:"forecast",
+            name,
+            country,
+            diffDays,
+            tmax:fcDaily.temperature_2m_max[idx],
+            tmin:fcDaily.temperature_2m_min[idx],
+            rain:fcDaily.precipitation_sum[idx],
+            code:fcDaily.weather_code[idx]
+          });
         } else if(diffDays > 16){
-          const year = weddingDate.getFullYear()-1;
+          const referenceYear = Math.min(
+            weddingDate.getFullYear()-1,
+            today.getFullYear()-1
+          );
           const mm = String(weddingDate.getMonth()+1).padStart(2,"0");
-          const hist = await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${year}-${mm}-01&end_date=${year}-${mm}-28&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`);
+          const hist = await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${referenceYear}-${mm}-01&end_date=${referenceYear}-${mm}-28&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`);
           const hd = await hist.json();
-          const avgMax = (hd.daily.temperature_2m_max.reduce((a,b)=>a+(b||0),0)/hd.daily.temperature_2m_max.length).toFixed(1);
-          const avgMin = (hd.daily.temperature_2m_min.reduce((a,b)=>a+(b||0),0)/hd.daily.temperature_2m_min.length).toFixed(1);
-          const rainDays = hd.daily.precipitation_sum.filter(v=>v>1).length;
+          const maxTemps = hd?.daily?.temperature_2m_max;
+          const minTemps = hd?.daily?.temperature_2m_min;
+          const precipitation = hd?.daily?.precipitation_sum;
+
+          if(
+            !hist.ok ||
+            !Array.isArray(maxTemps) || !maxTemps.length ||
+            !Array.isArray(minTemps) || !minTemps.length ||
+            !Array.isArray(precipitation)
+          ){
+            throw new Error("weather_unavailable");
+          }
+
+          const avgMax = (maxTemps.reduce((a,b)=>a+(b||0),0)/maxTemps.length).toFixed(1);
+          const avgMin = (minTemps.reduce((a,b)=>a+(b||0),0)/minTemps.length).toFixed(1);
+          const rainDays = precipitation.filter(v=>v>1).length;
           setWx({type:"historic",name,country,diffDays,avgMax,avgMin,rainDays,month:weddingDate.toLocaleString("es",{month:"long"})});
         }
-      }catch(e){ setErr(e.message); }
+      }catch(e){
+        console.warn("WeatherWidget:", e);
+
+        if(diffDays > 16 && e?.message !== "Ciudad no encontrada"){
+          setErr(null);
+          setWx({
+            type:"pending",
+            name: ciudad,
+            country:"",
+            diffDays
+          });
+        } else {
+          setErr(
+            e?.message === "Ciudad no encontrada"
+              ? "No encontramos esa ciudad para consultar el clima."
+              : "No pudimos actualizar el clima en este momento. Probá de nuevo más tarde."
+          );
+        }
+      }
       setLoading(false);
     };
     fetch_wx();
@@ -4742,6 +4798,13 @@ function WeatherWidget({fechaBoda, ciudad}){
   if(loading) return <div style={{background:"rgba(74,94,58,.06)",border:"0.5px solid rgba(74,94,58,.15)",borderRadius:12,padding:"12px 16px",marginBottom:16}}><p style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"rgba(26,26,20,.45)",margin:0,fontStyle:"italic"}}>🔍 Consultando clima para {ciudad}...</p></div>;
   if(err) return <div style={{background:"rgba(200,80,60,.05)",border:"0.5px solid rgba(200,80,60,.2)",borderRadius:12,padding:"12px 16px",marginBottom:16}}><p style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"rgba(200,80,60,.7)",margin:0}}>⚠️ Clima: {err}</p></div>;
   if(!wx) return null;
+
+  if(wx.type==="pending") return <div style={{background:"rgba(74,94,58,.06)",border:"0.5px solid rgba(74,94,58,.2)",borderRadius:14,padding:"16px 18px",marginBottom:16}}>
+    <div style={{fontFamily:"'Cinzel',serif",fontSize:THEME.text.label,letterSpacing:".18em",textTransform:"uppercase",color:"#4A5E3A",marginBottom:8}}>Clima para tu boda</div>
+    <div style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"rgba(26,26,20,.65)",lineHeight:1.6}}>
+      Para darte una previsión más precisa, el pronóstico se actualizará automáticamente cuando falten 16 días para tu boda.
+    </div>
+  </div>;
 
   const icon = WMO_ICONS[wx.code]||"🌡️";
   const desc = WMO_DESC[wx.code]||"";
