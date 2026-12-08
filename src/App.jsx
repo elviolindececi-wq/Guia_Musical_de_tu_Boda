@@ -5,6 +5,14 @@ import { createClient } from "@supabase/supabase-js";
 import PhoneInput, { isValidPhoneNumber, getCountryCallingCode } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import "./app.css";
+import {
+  sendGa4Event,
+  trackVirtualPageView,
+  trackBeginCheckout,
+  trackGenerateLead,
+  trackViewItem,
+  syncAnalyticsIdentity,
+} from "./analytics.js";
 
 const TimelineModule = lazy(() => import("./modules/TimelineModule.jsx"));
 const ChecklistModule = lazy(() => import("./modules/ChecklistModule.jsx"));
@@ -163,7 +171,7 @@ const trackProductEvent = (name, payload={}) => {
     localStorage.setItem(PRODUCT_EVENTS_KEY, JSON.stringify([...current.slice(-99), event]));
   } catch(e) {}
   try { if(typeof window.clarity === "function") window.clarity("event", name); } catch(e) {}
-  try { if(typeof window.gtag === "function") window.gtag("event", name, payload); } catch(e) {}
+  try { sendGa4Event(name, payload); } catch(e) {}
   try { console.debug("[product-event]", name, payload); } catch(e) {}
 };
 
@@ -761,7 +769,8 @@ function GuideLeadModal({open,onClose}){
     completedRef.current=true;
     setLoading(false);
     setSent(true);
-    trackProductEvent("free_guide_requested", {form_id:HOTMART_SEND_FORM_ID});
+    trackProductEvent("free_guide_requested", {form_id:HOTMART_SEND_FORM_ID, cta_source:"landing_free_guide"});
+    trackGenerateLead("landing_free_guide");
     downloadBrowserFile(FREE_GUIDE_URL,"Nos-comprometimos-y-ahora-que-GUIA-GRATUITA.pdf");
   };
 
@@ -2449,9 +2458,9 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     }
   },[]);
   const buy = (source="landing") => {
-    trackProductEvent("organize_wedding_clicked", {source});
-    trackProductEvent("buy_cta_clicked", {source});
-    onBuy();
+    trackProductEvent("organize_wedding_clicked", {source, cta_source:source});
+    trackProductEvent("buy_cta_clicked", {source, cta_source:source});
+    onBuy(source);
   };
   const discover = (source="landing") => {
     trackProductEvent("guided_discovery_cta_clicked", {source});
@@ -2475,6 +2484,55 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     update();
     window.addEventListener("scroll", update, {passive:true});
     return()=>window.removeEventListener("scroll", update);
+  },[]);
+
+  // Funnel GA4 en la landing: profundidad de scroll (25/50/75/90%) y visibilidad por sección (1 vez por sesión)
+  useEffect(()=>{
+    if(typeof window==="undefined" || typeof document==="undefined") return;
+    const seenDepths = new Set();
+    const depthMarks = [25, 50, 75, 90];
+    const onScrollDepth = () => {
+      const doc = document.documentElement;
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.round((window.scrollY / scrollable) * 100));
+      depthMarks.forEach((mark) => {
+        if(pct >= mark && !seenDepths.has(mark)){
+          seenDepths.add(mark);
+          sendGa4Event("landing_scroll_depth", {
+            scroll_percent: mark,
+            landing_section: `scroll_${mark}`,
+          });
+        }
+      });
+    };
+    window.addEventListener("scroll", onScrollDepth, {passive:true});
+
+    let observer = null;
+    const seenSections = new Set();
+    if(typeof IntersectionObserver === "function"){
+      observer = new IntersectionObserver((entries)=>{
+        entries.forEach((entry)=>{
+          if(!entry.isIntersecting) return;
+          const sectionKey = entry.target.getAttribute("data-ga-section");
+          if(!sectionKey || seenSections.has(sectionKey)) return;
+          seenSections.add(sectionKey);
+          sendGa4Event("landing_section_view", {
+            landing_section: sectionKey,
+          });
+          if(sectionKey === "offer_price"){
+            trackViewItem("offer_price");
+          }
+        });
+      }, {threshold: 0.25});
+
+      const targets = document.querySelectorAll("[data-ga-section]");
+      targets.forEach((el)=>observer.observe(el));
+    }
+
+    return ()=>{
+      window.removeEventListener("scroll", onScrollDepth);
+      if(observer) observer.disconnect();
+    };
   },[]);
 
   const painQuestions = [
@@ -2512,7 +2570,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     </header>
 
     <main>
-      <section className="responsive-shell landing-v11-hero-wrap">
+      <section className="responsive-shell landing-v11-hero-wrap" data-ga-section="hero">
         <div className="landing-v11-hero fu">
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
@@ -2546,7 +2604,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="landing-v11-pain-band">
+      <section className="landing-v11-pain-band" data-ga-section="pain_points">
         <div className="responsive-shell landing-v11-section">
           <LandingSectionHeading
             eyebrow="La carga que no aparece en ninguna lista"
@@ -2578,7 +2636,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="responsive-shell landing-v11-section landing-v11-product-section">
+      <section className="responsive-shell landing-v11-section landing-v11-product-section" data-ga-section="product_real">
         <LandingSectionHeading
           eyebrow="Producto real"
           title="No te pedimos que imagines cómo sería. Podés verlo."
@@ -2625,7 +2683,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section id="landing-v11-tutorial" className="responsive-shell landing-v11-section landing-v11-tutorial-section" aria-labelledby="landing-v11-tutorial-title">
+      <section id="landing-v11-tutorial" className="responsive-shell landing-v11-section landing-v11-tutorial-section" aria-labelledby="landing-v11-tutorial-title" data-ga-section="video_tutorial">
         <div className="landing-v11-tutorial-copy">
           <span className="landing-v11-eyebrow">Antes de comprar</span>
           <h2 id="landing-v11-tutorial-title">Antes de comprar, mirá cómo funciona de verdad.</h2>
@@ -2647,7 +2705,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="landing-v11-connection-section">
+      <section className="landing-v11-connection-section" data-ga-section="connection_demo">
         <div className="responsive-shell landing-v11-section">
           <LandingSectionHeading
             eyebrow="Lo que un Excel aislado no te muestra"
@@ -2684,7 +2742,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section id="landing-budget-calculator" className="responsive-shell landing-v11-section">
+      <section id="landing-budget-calculator" className="responsive-shell landing-v11-section" data-ga-section="budget_calculator">
         <LandingBudgetCalculator
           onBuy={()=>buy("landing_calculator")}
           trackEvent={trackProductEvent}
@@ -2733,7 +2791,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="responsive-shell landing-v11-section landing-v12-salon-section">
+      <section className="responsive-shell landing-v11-section landing-v12-salon-section" data-ga-section="salon_demo">
         <div className="landing-v12-salon-intro">
           <span className="landing-v11-eyebrow">Diseño del salón</span>
           <h2>Probá cómo podría verse tu salón.</h2>
@@ -2883,7 +2941,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>}
 
-      <section className="responsive-shell landing-v11-section landing-v11-offer-section">
+      <section className="responsive-shell landing-v11-section landing-v11-offer-section" data-ga-section="offer_price">
         <div className="landing-v11-offer-card">
           <div>
             <span className="landing-v11-eyebrow">Tu Boda Organizada · El Sistema de Ceci</span>
@@ -2906,7 +2964,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="landing-v11-ceci-section">
+      <section className="landing-v11-ceci-section" data-ga-section="ceci_authority">
         <div className="responsive-shell landing-v11-section">
           <div className="landing-v11-ceci-card">
             <img
@@ -2926,12 +2984,12 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="responsive-shell landing-v11-section">
+      <section className="responsive-shell landing-v11-section" data-ga-section="faq">
         <LandingSectionHeading eyebrow="Preguntas frecuentes" title="Antes de sumar una herramienta, está bien querer saber exactamente qué hace." align="center"/>
         <LandingFaq trackEvent={trackProductEvent}/>
       </section>
 
-      <section className="landing-v11-closing-section">
+      <section className="landing-v11-closing-section" data-ga-section="closing_cta">
         <div className="responsive-shell landing-v11-section">
           <div className="landing-v11-closing-card">
             <span className="landing-v11-eyebrow">No tenés que seguir siendo la única persona que entiende cómo encaja todo.</span>
@@ -2946,7 +3004,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section className="responsive-shell landing-v11-section landing-v11-free-guide-section">
+      <section className="responsive-shell landing-v11-section landing-v11-free-guide-section" data-ga-section="free_guide">
         <div className="landing-v11-free-guide">
           <img src="/guias/portada-guia-gratuita.png" alt="Guía gratuita Nos comprometimos, ¿y ahora qué?" loading="lazy" decoding="async"/>
           <div>
@@ -14717,12 +14775,27 @@ export default function App(){
   };
 
   const goDirectCheckout=(source="public_direct")=>{
-    trackProductEvent("checkout_started",{source});
-    window.location.href=buildHotmartCheckoutUrl();
+    const cleanSource = typeof source === "string" && source ? source : "public_direct";
+    trackProductEvent("checkout_started",{source:cleanSource, cta_source:cleanSource});
+    trackBeginCheckout(cleanSource);
+    const targetUrl = buildHotmartCheckoutUrl();
+    window.setTimeout(()=>{
+      window.location.href = targetUrl;
+    }, 160);
   };
 
   const initialPurchaseEmail=(()=>{ try{return localStorage.getItem("ceci_purchase_email")||user?.email||"";}catch(e){return user?.email||"";} })();
   const demo=isDemoUser(user);
+
+  // Sincronización GA4 + Clarity: espera a que authLoading termine para que clientas recurrentes jamás contaminen /landing
+  useEffect(()=>{
+    if(authLoading) return;
+    const effectiveView = !user
+      ? (view === "landing" || view === "guided-discovery" ? view : "auth")
+      : (!demo && accessStatus === "denied" ? "locked" : view);
+    syncAnalyticsIdentity({ view: effectiveView, user, demo, accessStatus });
+    trackVirtualPageView({ view: effectiveView, user, demo, accessStatus });
+  },[view, authLoading, user?.id, demo, accessStatus]);
   const weddingProfileComplete=isWeddingProfileComplete(form);
   const openUniversalPurchase=(source="purchase_everywhere")=>{
     trackProductEvent("buy_cta_clicked",{source,price_usd:PURCHASE_PRICE_USD,is_demo:demo});
