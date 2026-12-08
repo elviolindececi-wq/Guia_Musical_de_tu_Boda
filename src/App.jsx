@@ -1996,13 +1996,25 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
           <b> Dentro de la plataforma podés tener más de 100 tareas posibles, organizadas por etapas desde 12 meses antes hasta el gran día.</b>
         </div>
 
-        <button
-          type="button"
-          className="landing-v13-next-link"
-          onClick={()=>onJump("landing-timeline-taste","checklist_to_timeline")}
-        >
-          ¿Y cómo se ordena el día de la boda? Mirá el cronograma →
-        </button>
+        <div className="landing-v13-taste-actions">
+          <button
+            type="button"
+            className="landing-v13-micro-buy"
+            onClick={()=>{
+              trackEvent?.("landing_checklist_buy_clicked");
+              onBuy();
+            }}
+          >
+            Llevar mi checklist completo · {PURCHASE_PRICE_LABEL}
+          </button>
+          <button
+            type="button"
+            className="landing-v13-next-link"
+            onClick={()=>onJump("landing-timeline-taste","checklist_to_timeline")}
+          >
+            ¿Y cómo se ordena el día de la boda? Mirá el cronograma →
+          </button>
+        </div>
       </div>
     </div>
 
@@ -2092,6 +2104,17 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
           </details>
 
         </div>
+
+        <button
+          type="button"
+          className="landing-v13-micro-buy"
+          onClick={()=>{
+            trackEvent?.("landing_timeline_buy_clicked");
+            onBuy();
+          }}
+        >
+          Armar mi cronograma real · {PURCHASE_PRICE_LABEL}
+        </button>
 
 
         <div id="landing-music-taste" className="landing-v13-music-taste">
@@ -2249,6 +2272,17 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
               para ayudarte a construir un guion musical coherente.
             </p>
 
+            <button
+              type="button"
+              className="landing-v13-micro-buy is-dark"
+              onClick={()=>{
+                trackEvent?.("landing_music_buy_clicked");
+                onBuy();
+              }}
+            >
+              Crear mi Banda Sonora · {PURCHASE_PRICE_LABEL}
+            </button>
+
           </div>
 
         </div>
@@ -2283,7 +2317,13 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
 
           <div className="landing-v13-authority-bio">
 
-            <div className="landing-v13-authority-monogram">CL</div>
+            <img
+              className="landing-v13-authority-photo"
+              src="/landing/ceci-lezcano-retrato.webp"
+              alt="Cecilia Lezcano — El Violín de Ceci"
+              loading="lazy"
+              decoding="async"
+            />
 
             <div>
               <small>CREADO POR</small>
@@ -2336,10 +2376,11 @@ function LandingFaq({trackEvent}){
     ["¿Qué diferencia tiene con mi Excel o Google Sheets?","Las planillas siguen siendo útiles y la compra incluye recursos Excel. La diferencia es que dentro de la app hay datos que se relacionan: proveedores con presupuesto, invitados con mesas y salón, tareas con responsables y cronograma."],
     ["¿Puedo importar y exportar información?","Invitados y proveedores cuentan con flujos de importación y exportación en Excel. También tenés plantillas descargables para trabajar fuera de la app cuando te resulte más cómodo."],
     ["¿Puedo usarla si ya tengo wedding planner?","Sí. No busca reemplazar a tu planner. Podés usar solamente las áreas que querés seguir personalmente: presupuesto, invitados, mesas, preferencias, música, pagos y pendientes propios."],
-    ["¿Puedo asignar responsables?","Sí. La checklist permite trabajar con responsables y el cronograma también contempla responsables para los momentos del día. No prometemos colaboración multiusuario con cuentas separadas."],
+    ["¿Puedo asignar responsables?","Sí. La checklist permite trabajar con responsables y el cronograma también contempla responsables para los momentos del día. Además, vos y tu pareja pueden entrar con la misma cuenta desde el celular o la compu para ver y actualizar la boda juntos cuando quieran."],
     ["¿Funciona desde el celular?","Sí. La aplicación y la landing son responsive. Algunas tareas visuales complejas, como diseñar el salón con mucho detalle, son naturalmente más cómodas en una pantalla grande."],
     ["¿Cómo funciona la inteligencia artificial?","La IA se usa en la construcción de la propuesta musical: toma datos reales de la pareja, tipo de ceremonia, gustos, restricciones, idioma, momentos y canciones personales para preparar un guion musical. La ayuda “Ceci te guía” dentro de las pantallas usa respuestas preparadas, no un chat abierto."],
-    ["¿El pago de USD 37 es único?","Sí. El checkout actual es de USD 37 en un solo pago y no tiene una suscripción mensual asociada a esta compra."],
+    ["¿El pago de USD 37 es único?","Sí. Es un único pago de USD 37 sin suscripción mensual ni renovaciones automáticas. Al pasar al checkout seguro de Hotmart, el importe se convierte automáticamente a tu moneda local."],
+    ["¿Puedo pagar en mi moneda local y tengo garantía?","Sí. El pago se procesa de forma 100% segura vía Hotmart, que convierte automáticamente el precio a tu moneda local (pesos mexicanos, argentinos, colombianos, chilenos, guaraníes, dólares, etc.) y habilita tarjetas y medios locales según tu país. Además, contás con garantía de devolución de 7 días de Hotmart: si entrás, probás el sistema y sentís que no es para vos, pedís el reembolso en un clic sin preguntas."],
     ["¿Puedo verla antes de comprar?","Sí. “Ver cómo funciona” te lleva directamente al tutorial en video. Además, en esta página podés probar la calculadora de presupuesto y una versión simple del diseñador de salón sin registrarte."],
     ["¿Qué pasa con mis datos y los datos de mis invitados?","La planificación se guarda asociada a la cuenta del usuario en Supabase y el acceso a los datos de la app se controla por usuario. El producto no está planteado para vender los datos de clientes a terceros."],
     ["¿Qué ayuda tengo si no entiendo una pantalla?","Dentro de la app está “Ceci te guía”, una ayuda contextual con respuestas preparadas para cada módulo y acciones visibles de la plataforma."]
@@ -2476,16 +2517,17 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
             <h1>Tu boda no debería <em>vivir en tu cabeza.</em></h1>
-            <p>Presupuestos en WhatsApp. Pagos en una planilla. Invitados todavía sin confirmar. Proveedores, tareas, mesas, horarios y canciones repartidos por todos lados.</p>
-            <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta esas decisiones</strong> para que puedas ver qué ya resolviste, qué falta y qué hacer después.</p>
+            <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
+            <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
             <div className="landing-v11-actions">
               <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD 37</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_hero")}>Ver cómo funciona</button>
             </div>
             <div className="landing-v11-proof">
               <span><strong>Pago único</strong> · sin suscripción</span>
-              <span>Acceso inmediato</span>
-              <span>App + 9 recursos Excel</span>
+              <span>Moneda local vía Hotmart</span>
+              <span><strong>Garantía de 7 días</strong></span>
+              <span>Acceso inmediato · App + 9 Excel</span>
             </div>
             <div className="landing-v11-brand-line">Ordená la boda. Disfrutá el proceso.</div>
           </div>
@@ -2580,6 +2622,28 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     ¿Dónde pondrías la pista? <b>Probalo vos misma →</b>
   </button>
           </div>
+        </div>
+      </section>
+
+      <section id="landing-v11-tutorial" className="responsive-shell landing-v11-section landing-v11-tutorial-section" aria-labelledby="landing-v11-tutorial-title">
+        <div className="landing-v11-tutorial-copy">
+          <span className="landing-v11-eyebrow">Antes de comprar</span>
+          <h2 id="landing-v11-tutorial-title">Antes de comprar, mirá cómo funciona de verdad.</h2>
+          <p>Te mostramos la plataforma real antes de que decidas. Mirá cada herramienta en uso y comprobá si encaja con tu manera de organizarte.</p>
+          <div><span>✓ Recorrido completo</span><span>✓ USD 37 · pago único</span><span>✓ Garantía de 7 días</span></div>
+        </div>
+        <div>
+          <div className="landing-v11-video-shell">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/CoHKehTBP-Y?rel=0&modestbranding=1&playsinline=1"
+              title="Tutorial de Tu Boda Organizada"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              loading="lazy"
+              allowFullScreen
+            />
+          </div>
+          <p className="landing-v11-video-help">En el celular, podés girarlo en horizontal y usar pantalla completa.</p>
         </div>
       </section>
 
@@ -2810,28 +2874,6 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
-      <section id="landing-v11-tutorial" className="responsive-shell landing-v11-section landing-v11-tutorial-section" aria-labelledby="landing-v11-tutorial-title">
-        <div className="landing-v11-tutorial-copy">
-          <span className="landing-v11-eyebrow">Antes de comprar</span>
-          <h2 id="landing-v11-tutorial-title">Antes de comprar, mirá cómo funciona de verdad.</h2>
-          <p>Te mostramos la plataforma real antes de que decidas. Mirá cada herramienta en uso y comprobá si encaja con tu manera de organizarte.</p>
-          <div><span>✓ Recorrido completo</span><span>✓ Explicado paso a paso</span><span>✓ USD 37 · pago único</span></div>
-        </div>
-        <div>
-          <div className="landing-v11-video-shell">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/CoHKehTBP-Y?rel=0&modestbranding=1&playsinline=1"
-              title="Tutorial de Tu Boda Organizada"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              loading="lazy"
-              allowFullScreen
-            />
-          </div>
-          <p className="landing-v11-video-help">En el celular, podés girarlo en horizontal y usar pantalla completa.</p>
-        </div>
-      </section>
-
       {LANDING_TESTIMONIALS.length>0&&<section className="landing-v11-testimonials">
         <div className="responsive-shell landing-v11-section">
           <LandingSectionHeading eyebrow="Experiencias reales" title="Lo que cambió cuando dejaron de sostener todo mentalmente." align="center"/>
@@ -2854,8 +2896,12 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <strong>USD 37</strong>
             <b>Pago único</b>
             <p>Acceso inmediato · sin suscripción</p>
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda</button>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda · USD 37</button>
             <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_offer")}>Ver cómo funciona</button>
+            <div className="landing-v11-price-trust">
+              <span>✓ Pago seguro vía Hotmart (se convierte a tu moneda local)</span>
+              <span>✓ Garantía de 7 días sin riesgo · devolución en un clic</span>
+            </div>
           </div>
         </div>
       </section>
@@ -2863,7 +2909,13 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section className="landing-v11-ceci-section">
         <div className="responsive-shell landing-v11-section">
           <div className="landing-v11-ceci-card">
-            <div className="landing-v11-ceci-mark">C</div>
+            <img
+              className="landing-v11-ceci-photo"
+              src="/landing/ceci-lezcano-retrato.webp"
+              alt="Cecilia Lezcano — El Violín de Ceci"
+              loading="lazy"
+              decoding="async"
+            />
             <div>
               <span className="landing-v11-eyebrow">El Violín de Ceci</span>
               <h2>Esto nace de acompañar bodas reales, no de convertir una planilla en una app.</h2>
@@ -2889,7 +2941,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD 37</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_final")}>Ver cómo funciona</button>
             </div>
-            <small>Pago único · acceso inmediato · sin suscripción</small>
+            <small>Pago único vía Hotmart · conversión automática a tu moneda local · garantía de 7 días · acceso inmediato</small>
           </div>
         </div>
       </section>
