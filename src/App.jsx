@@ -2330,6 +2330,8 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
               className="landing-v13-authority-photo"
               src="/landing/ceci-lezcano-retrato.webp"
               alt="Cecilia Lezcano — El Violín de Ceci"
+              width="1200"
+              height="1600"
               loading="lazy"
               decoding="async"
             />
@@ -2591,9 +2593,15 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           </div>
 
           <div className="landing-v11-hero-visual" aria-label="Pantallas reales de Tu Boda Organizada en computadora, tablet y celular">
-            <div className="landing-v11-hero-image-frame">
-              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" decoding="async" fetchpriority="high"/>
-            </div>
+            <button
+              type="button"
+              className="landing-v11-hero-image-frame landing-v11-hero-image-trigger"
+              onClick={()=>tutorial("landing_hero_image")}
+              aria-label="Ver cómo funciona Tu Boda Organizada en video"
+            >
+              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" decoding="async" fetchpriority="high"/>
+              <span className="landing-v11-hero-play-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
+            </button>
             <div className="landing-v11-hero-float is-budget"><ProductIcon name="budget" size={17}/><span><b>Proveedor → Pago</b><small>Presupuesto actualizado</small></span></div>
             <div className="landing-v11-hero-float is-guests"><ProductIcon name="guests" size={17}/><span><b>Invitado → Mesa</b><small>Salón visible</small></span></div>
             <button type="button" className="landing-v11-hero-explore landing-v13-hook-button" onClick={()=>openBudget50("landing_hero_budget50")}>
@@ -2648,6 +2656,9 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <img
                 src="/landing/tu-boda-organizada-screens.webp"
                 alt="Tu Boda Organizada mostrando distintas herramientas de planificación de la boda"
+                width="930"
+                height="650"
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -2702,6 +2713,10 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             />
           </div>
           <p className="landing-v11-video-help">En el celular, podés girarlo en horizontal y usar pantalla completa.</p>
+          <div className="landing-v11-tutorial-cta">
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD 37</button>
+            <span>Pago único · moneda local vía Hotmart · garantía de 7 días</span>
+          </div>
         </div>
       </section>
 
@@ -2892,7 +2907,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       </section>
 
       <section className="responsive-shell landing-v11-section landing-v11-guide-paid">
-        <img src="/guias/portada-guia-completa.png" alt="Portada de la guía completa Nos comprometimos, ¿y ahora qué?" loading="lazy" decoding="async"/>
+        <img src="/guias/portada-guia-completa.jpg" alt="Portada de la guía completa Nos comprometimos, ¿y ahora qué?" width="440" height="621" loading="lazy" decoding="async"/>
         <div>
           <span className="landing-v11-eyebrow">Una segunda capa del producto</span>
           <h2>La guía para esas cosas que nadie te explica hasta que la boda ya está cerca.</h2>
@@ -2971,6 +2986,8 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               className="landing-v11-ceci-photo"
               src="/landing/ceci-lezcano-retrato.webp"
               alt="Cecilia Lezcano — El Violín de Ceci"
+              width="1200"
+              height="1600"
               loading="lazy"
               decoding="async"
             />
@@ -3006,7 +3023,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
 
       <section className="responsive-shell landing-v11-section landing-v11-free-guide-section" data-ga-section="free_guide">
         <div className="landing-v11-free-guide">
-          <img src="/guias/portada-guia-gratuita.png" alt="Guía gratuita Nos comprometimos, ¿y ahora qué?" loading="lazy" decoding="async"/>
+          <img src="/guias/portada-guia-gratuita.jpg" alt="Guía gratuita Nos comprometimos, ¿y ahora qué?" width="440" height="621" loading="lazy" decoding="async"/>
           <div>
             <span className="landing-v11-guide-tag">Guía gratuita · 12 páginas</span>
             <h2>¿Todavía no estás lista para comprar?</h2>
