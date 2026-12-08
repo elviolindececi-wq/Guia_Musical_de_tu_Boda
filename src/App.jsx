@@ -111,8 +111,8 @@ const EXCEL_TEMPLATES_BY_VIEW = Object.freeze({
   guests: ["guestImportTemplate"]
 });
 const FULL_GUIDE_WELCOME_KEY = "ceci_full_guide_welcome_seen_v1";
-const HOTMART_SEND_FORM_ID = "BEudGxe";
-const HOTMART_SEND_ACTION = "https://handler.send.hotmart.com/subscription/BEudGxe?hotfeature=53";
+const BREVO_GUIDE_FORM_ID = "brevo_list_3";
+const BREVO_GUIDE_FORM_ACTION = "https://02e82e0e.sibforms.com/serve/MUIFAGWluhiU-6m5OgyH_SVKNMFpVaaQ4AAJNY0_b4AixGGo1c68XegU9cF3wFCHBaXoLUAf3-WG-PWgwyxiBMGPQ_6mXRgmPLwNaL2XRK5BbiTbaebs_QOU-WAnkWmeY34Z2P0azOmn4JEuKmMtnl8u-9uwioCV8bNAURU2CVfy6FEvbupQvVjC-omsXJUBwLGJUFXnmFTxK0XT3g==";
 const MARKETING_PARAMS_KEY = "ceci_marketing_params_v1";
 const MARKETING_PARAM_NAMES = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","sck","src"];
 
@@ -752,9 +752,7 @@ function GuideLeadModal({open,onClose}){
   const [loading,setLoading]=useState(false);
   const [sent,setSent]=useState(false);
   const [error,setError]=useState("");
-  const submittedRef=useRef(false);
   const completedRef=useRef(false);
-  const frameNameRef=useRef(`hotmart-send-${Math.random().toString(36).slice(2)}`);
 
   useEffect(()=>{
     if(!open) return;
@@ -769,47 +767,44 @@ function GuideLeadModal({open,onClose}){
     completedRef.current=true;
     setLoading(false);
     setSent(true);
-    trackProductEvent("free_guide_requested", {form_id:HOTMART_SEND_FORM_ID, cta_source:"landing_free_guide"});
+    trackProductEvent("free_guide_requested", {form_id:BREVO_GUIDE_FORM_ID, cta_source:"landing_free_guide"});
     trackGenerateLead("landing_free_guide");
     downloadBrowserFile(FREE_GUIDE_URL,"Nos-comprometimos-y-ahora-que-GUIA-GRATUITA.pdf");
   };
 
-  const submit=(event)=>{
+  const submit=async (event)=>{
+    event.preventDefault();
     setError("");
     const cleanEmail=email.toLowerCase().trim();
-    if(!cleanEmail || !cleanEmail.includes("@")){
-      event.preventDefault();
+    if(!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)){
       return setError("Escribí un email válido para recibir la guía.");
     }
     if(!consent){
-      event.preventDefault();
       return setError("Necesitamos tu autorización para enviarte la guía por email.");
     }
-    submittedRef.current=true;
     completedRef.current=false;
     setLoading(true);
 
-    // El formulario se envía directamente a Hotmart Send sin captcha.
-    // La descarga se habilita cuando el iframe recibe la respuesta de Hotmart.
-    window.setTimeout(()=>{
-      if(!completedRef.current){
-        setLoading(false);
-        setError("Hotmart está tardando más de lo esperado. Volvé a intentarlo con otro email.");
-      }
-    },12000);
+    try{
+      const params=new URLSearchParams();
+      params.set("EMAIL", cleanEmail);
+      params.set("email_address_check", "");
+      params.set("locale", "es");
+      params.set("html_type", "simple");
+
+      await fetch(BREVO_GUIDE_FORM_ACTION, {
+        method: "POST",
+        mode: "no-cors",
+        body: params,
+      });
+      finish();
+    }catch(err){
+      setLoading(false);
+      setError("No pudimos registrar tu email en este momento. Revisá tu conexión e intentá nuevamente.");
+    }
   };
 
-  const actionUrl=(()=>{
-    try{
-      const url=new URL(HOTMART_SEND_ACTION);
-      const params=captureMarketingParams();
-      MARKETING_PARAM_NAMES.forEach(name=>{ if(params[name]) url.searchParams.set(name,params[name]); });
-      return url.toString();
-    }catch(e){ return HOTMART_SEND_ACTION; }
-  })();
-
   return <div onMouseDown={e=>{if(e.target===e.currentTarget&&!loading)onClose();}} style={{position:"fixed",inset:0,zIndex:10060,background:"rgba(18,18,14,.68)",backdropFilter:"blur(7px)",display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
-    <iframe title="Confirmación de guía" name={frameNameRef.current} onLoad={()=>{if(submittedRef.current)finish();}} style={{display:"none"}}/>
     <div className="fu" style={{width:"100%",maxWidth:760,maxHeight:"calc(100dvh - 32px)",overflowY:"auto",background:"#FBF7EF",borderRadius:24,boxShadow:"0 30px 90px rgba(0,0,0,.38)",position:"relative",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(280px,100%),1fr))"}}>
       <button type="button" aria-label="Cerrar" disabled={loading} onClick={onClose} style={{position:"absolute",right:14,top:12,zIndex:2,width:40,height:40,borderRadius:999,border:"1px solid rgba(26,26,20,.13)",background:"rgba(251,247,239,.95)",cursor:"pointer",fontSize:"1.25rem"}}>×</button>
 
@@ -828,16 +823,15 @@ function GuideLeadModal({open,onClose}){
             <span>✓ Detalles que suelen olvidarse</span>
           </div>
 
-          <form klicksend-form-id={HOTMART_SEND_FORM_ID} autoComplete="off" method="post" action={actionUrl} target={frameNameRef.current} onSubmit={submit}>
+          <form autoComplete="off" onSubmit={submit}>
             <label htmlFor="guide-email" style={{display:"block",fontFamily:"'Lora',serif",fontSize:".82rem",fontWeight:700,color:"#4A5E3A",marginBottom:4}}>¿Dónde te enviamos la guía?</label>
-            <input id="guide-email" type="email" autoComplete="email" name="email" placeholder="tu@email.com" value={email} onChange={e=>setEmail(e.target.value)} required style={{marginBottom:4}}/>
+            <input id="guide-email" type="email" autoComplete="email" name="EMAIL" placeholder="tu@email.com" value={email} onChange={e=>setEmail(e.target.value)} required style={{marginBottom:4}}/>
             <div className="guide-consent-row">
               <input type="checkbox" autoComplete="off" name="gdpr" id="guide-gdpr" value="Acepto recibir la guía y los emails" checked={consent} onChange={e=>setConsent(e.target.checked)} required/>
               <label htmlFor="guide-gdpr" style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.48,color:"rgba(26,26,20,.56)"}}>Acepto recibir por email la guía gratuita “Nos comprometimos, ¿y ahora qué?”, consejos y novedades de El Violín de Ceci. Puedo darme de baja cuando quiera.</label>
             </div>
-            <div style={{position:"absolute",left:-5000}} aria-hidden="true"><input type="text" autoComplete="new-password" name={`b_${HOTMART_SEND_FORM_ID}`} tabIndex="-1" defaultValue=""/></div>
             {error&&<p role="alert" style={{fontFamily:"'Lora',serif",fontSize:".84rem",color:"#B5443A",lineHeight:1.45,margin:"0 0 12px"}}>{error}</p>}
-            <button klicksend-form-submit-id={HOTMART_SEND_FORM_ID} className="pbtn" disabled={loading} type="submit" style={{width:"100%",whiteSpace:"normal",background:"#E95A4E",boxShadow:"0 10px 26px rgba(233,90,78,.24)"}}>{loading?"Registrando tu email...":"Enviar y descargar mi guía gratis →"}</button>
+            <button className="pbtn" disabled={loading} type="submit" style={{width:"100%",whiteSpace:"normal",background:"#E95A4E",boxShadow:"0 10px 26px rgba(233,90,78,.24)"}}>{loading?"Registrando tu email...":"Enviar y descargar mi guía gratis →"}</button>
           </form>
           <p style={{fontFamily:"'Lora',serif",fontSize:".72rem",color:"rgba(26,26,20,.42)",lineHeight:1.45,textAlign:"center",margin:"11px 0 0"}}>Sin costo. Sin tarjeta. Recibirás la guía y contenidos relacionados con la organización de tu boda.</p>
         </>:<div style={{textAlign:"center"}}>
