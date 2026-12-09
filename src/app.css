@@ -5580,3 +5580,18 @@ button.landing-v9-tool:active{
   margin-top:10px;
   text-align:center;
 }
+
+/* ===== Promo Navidad NAVIDAD2026 ===== */
+.landing-v11-xmas-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;
+  padding:10px 16px;background:#9B3B2F;color:#FFF8E8;text-align:center;
+  font-family:'Lora',serif;font-size:.82rem;line-height:1.4;
+}
+.landing-v11-xmas-bar b{color:#F1D58A}
+.landing-v11-xmas-bar button{
+  min-height:38px;padding:8px 16px;border:0;border-radius:999px;background:#E2C57E;color:#2E3E27;
+  font-family:'Lora',serif;font-size:.78rem;font-weight:800;cursor:pointer;touch-action:manipulation;
+}
+.landing-v11-xmas-was{
+  display:block;margin-top:2px;color:#E8D29B;font-family:'Lora',serif;font-size:.72rem;font-style:normal;
+}

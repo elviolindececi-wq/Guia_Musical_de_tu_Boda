@@ -42,7 +42,12 @@ const supabase = SB_URL && SB_KEY
 
 
 const HOTMART_CHECKOUT_URL = "https://pay.hotmart.com/W106077396L?checkoutMode=10&bid=1783991520846";
-const PURCHASE_PRICE_USD = 37;
+// Promo de Navidad: cupón NAVIDAD2026 (USD 27 en vez de USD 37) hasta el 31/12/2026 23:59 (UTC-3).
+const XMAS_PROMO_ENDS_AT = Date.UTC(2027,0,1,2,59,59);
+const XMAS_PROMO_ACTIVE = Date.now() < XMAS_PROMO_ENDS_AT;
+const XMAS_COUPON_PARAMS = {off:"hl2ic303", offDiscount:"NAVIDAD2026"};
+const PURCHASE_PRICE_FULL_USD = 37;
+const PURCHASE_PRICE_USD = XMAS_PROMO_ACTIVE ? 27 : PURCHASE_PRICE_FULL_USD;
 const PURCHASE_PRICE_LABEL = `USD ${PURCHASE_PRICE_USD} · pago único`;
 const FREE_GUIDE_URL = "/guias/nos-comprometimos-guia-gratuita.pdf";
 const FULL_GUIDE_ENDPOINT = "/api/full-guide";
@@ -148,6 +153,9 @@ const buildHotmartCheckoutUrl = (checkoutUrl = HOTMART_CHECKOUT_URL) => {
       const value = marketingParams[name];
       if(value && !url.searchParams.has(name)) url.searchParams.set(name, value);
     });
+    if(XMAS_PROMO_ACTIVE && Date.now() < XMAS_PROMO_ENDS_AT && /pay\.hotmart\.com/.test(url.hostname) && !url.searchParams.has("offDiscount")){
+      Object.entries(XMAS_COUPON_PARAMS).forEach(([k,v])=>url.searchParams.set(k,v));
+    }
     return url.toString();
   } catch(e) {
     return checkoutUrl;
@@ -1482,7 +1490,7 @@ function LandingBudgetCalculator({onBuy,onGuide,trackEvent,preset}){
         <strong>Esta es una estimación.</strong>
         <p>Una boda se vuelve mucho más fácil de decidir cuando dejás de adivinar y empezás a ver los números.</p>
         <p>Dentro de Tu Boda Organizada reemplazás estas referencias por tus números reales y seguís lo presupuestado, cotizado, pagado y pendiente.</p>
-        <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Guardar este presupuesto en Tu Boda Organizada · USD 37 →</button>
+        <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Guardar este presupuesto en Tu Boda Organizada · USD {PURCHASE_PRICE_USD} →</button>
         <small>Pago único · moneda local vía Hotmart · garantía de 7 días</small>
         {onGuide&&<button type="button" className="landing-v11-micro-link" onClick={()=>{trackEvent?.("landing_calculator_guide_clicked",{currency,guests,tier});onGuide();}}>¿Todavía estás empezando? Descargá gratis la guía de 12 páginas 💌</button>}
       </div>
@@ -2561,6 +2569,10 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
   ];
 
   return <div className="landing-v11">
+    {XMAS_PROMO_ACTIVE&&<div className="landing-v11-xmas-bar" role="note">
+      <span>🎄 Regalo de Navidad: <b>USD 27</b> en vez de USD 37 con el código <b>NAVIDAD2026</b> · solo hasta el 31 de diciembre</span>
+      <button type="button" onClick={()=>buy("landing_navidad_bar")}>Quiero mi USD 27 →</button>
+    </div>}
     <header className="landing-v11-header">
       <div className="responsive-shell landing-v11-header-inner">
         <div>
@@ -2583,7 +2595,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
             <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
             <div className="landing-v11-actions">
-              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD 37 →</button>
+              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_hero")}>Ver cómo funciona</button>
             </div>
             <div className="landing-v11-proof">
@@ -2702,7 +2714,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           <span className="landing-v11-eyebrow">Antes de comprar</span>
           <h2 id="landing-v11-tutorial-title">Antes de comprar, mirá cómo funciona de verdad.</h2>
           <p>Te mostramos la plataforma real antes de que decidas. Mirá cada herramienta en uso y comprobá si encaja con tu manera de organizarte.</p>
-          <div><span>✓ Recorrido completo</span><span>✓ USD 37 · pago único</span><span>✓ Garantía de 7 días</span></div>
+          <div><span>✓ Recorrido completo</span><span>✓ USD {PURCHASE_PRICE_USD} · pago único</span><span>✓ Garantía de 7 días</span></div>
         </div>
         <div>
           <div className="landing-v11-video-shell">
@@ -2721,7 +2733,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <small>Todo incluido · Pago único</small>
               <strong>App completa + Guía 55 págs + 9 Excel</strong>
             </div>
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD 37 →</button>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
             <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
             <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>
@@ -2975,10 +2987,10 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           </div>
           <div className="landing-v11-price-card">
             <small>Acceso completo</small>
-            <strong>USD 37</strong>
+            <strong>USD {PURCHASE_PRICE_USD}</strong>{XMAS_PROMO_ACTIVE&&<em className="landing-v11-xmas-was">antes USD {PURCHASE_PRICE_FULL_USD} · cupón NAVIDAD2026 aplicado</em>}
             <b>Pago único</b>
             <p>Acceso inmediato · sin suscripción</p>
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda · USD 37</button>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
             <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_offer")}>Ver cómo funciona</button>
             <div className="landing-v11-price-trust">
               <span>✓ Pago seguro vía Hotmart (se convierte a tu moneda local)</span>
@@ -3022,7 +3034,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <h2>Tu boda va a seguir teniendo decisiones. Pero no todas tienen que seguir viviendo en tu cabeza.</h2>
             <p>Sacate una parte de la boda de la cabeza sin perder el control. Empezá con lo que ya tenés; lo demás puede entrar después.</p>
             <div className="landing-v11-actions is-center">
-              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD 37</button>
+              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_final")}>Ver cómo funciona</button>
             </div>
             <small>Pago único vía Hotmart · conversión automática a tu moneda local · garantía de 7 días · acceso inmediato</small>
@@ -3052,7 +3064,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     </footer>
 
     <div className="mobile-buy-bar landing-v11-mobile-bar" style={{display:showMobileBar?undefined:"none"}}>
-      <button type="button" onClick={()=>buy("landing_mobile_bar")}><span>Comprar · USD 37</span><small>Pago único</small></button>
+      <button type="button" onClick={()=>buy("landing_mobile_bar")}><span>Comprar · USD {PURCHASE_PRICE_USD}</span><small>Pago único</small></button>
       <button type="button" onClick={()=>tutorial("landing_mobile_bar")}>Ver cómo funciona</button>
     </div>
   </div>;
