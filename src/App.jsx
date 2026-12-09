@@ -2721,7 +2721,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <small>Todo incluido · Pago único</small>
               <strong>App completa + Guía 55 págs + 9 Excel</strong>
             </div>
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Quiero organizar mi boda · USD 37 →</button>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD 37 →</button>
             <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
             <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>

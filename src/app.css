@@ -4438,9 +4438,19 @@ button.landing-v9-tool:active{
     line-height:1.35;
   }
 
-  /* Ya existe CTA sticky en mobile */
   .landing-v11-calculator-bridge{
-    display:none;
+    display:block;
+    grid-column:1/-1;
+    order:5;
+    margin-top:14px;
+    padding:16px 14px;
+    border-radius:16px;
+    background:rgba(74,94,58,.075);
+  }
+  .landing-v11-calculator-bridge .landing-v11-primary{
+    padding:14px 16px;
+    font-size:.8rem;
+    line-height:1.25;
   }
 }
 
