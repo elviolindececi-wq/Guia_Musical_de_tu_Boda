@@ -1321,9 +1321,11 @@ function LandingConnectionDemo({trackEvent}){
     }
   ];
   const [active,setActive] = useState(flows[0].id);
+  const [activeStep,setActiveStep] = useState(0);
   const current = flows.find(flow=>flow.id===active) || flows[0];
   const select = (id) => {
     setActive(id);
+    setActiveStep(0);
     trackEvent?.("landing_connection_demo_selected",{flow:id});
   };
   return <div className="landing-v11-connection-demo">
@@ -1344,16 +1346,22 @@ function LandingConnectionDemo({trackEvent}){
         <p>{current.note}</p>
       </div>
       <div className="landing-v11-flow">
-        {current.steps.map((step,index)=><div key={step} className="landing-v11-flow-step">
+        {current.steps.map((step,index)=><button
+          key={step}
+          type="button"
+          className={`landing-v11-flow-step${activeStep===index?" is-active":""}`}
+          aria-pressed={activeStep===index}
+          onClick={()=>setActiveStep(index)}
+        >
           <span>{index+1}</span><strong>{step}</strong>{index<current.steps.length-1&&<i aria-hidden="true">↓</i>}
-        </div>)}
+        </button>)}
       </div>
     </div>
   </div>;
 }
 
-function LandingBudgetCalculator({onBuy,trackEvent,preset}){
-  const [currency,setCurrency] = useState("");
+function LandingBudgetCalculator({onBuy,onGuide,trackEvent,preset}){
+  const [currency,setCurrency] = useState("USD");
   const [guests,setGuests] = useState(120);
   const [tier,setTier] = useState("classic");
 
@@ -1474,8 +1482,9 @@ function LandingBudgetCalculator({onBuy,trackEvent,preset}){
         <strong>Esta es una estimación.</strong>
         <p>Una boda se vuelve mucho más fácil de decidir cuando dejás de adivinar y empezás a ver los números.</p>
         <p>Dentro de Tu Boda Organizada reemplazás estas referencias por tus números reales y seguís lo presupuestado, cotizado, pagado y pendiente.</p>
-        <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Quiero llevar mis números reales · USD 37</button>
-        <small>Pago único</small>
+        <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Guardar este presupuesto en Tu Boda Organizada · USD 37 →</button>
+        <small>Pago único · moneda local vía Hotmart · garantía de 7 días</small>
+        {onGuide&&<button type="button" className="landing-v11-micro-link" onClick={()=>{trackEvent?.("landing_calculator_guide_clicked",{currency,guests,tier});onGuide();}}>¿Todavía estás empezando? Descargá gratis la guía de 12 páginas 💌</button>}
       </div>
     </div>
   </div>;
@@ -2574,7 +2583,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
             <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
             <div className="landing-v11-actions">
-              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD 37</button>
+              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD 37 →</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_hero")}>Ver cómo funciona</button>
             </div>
             <div className="landing-v11-proof">
@@ -2593,7 +2602,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               onClick={()=>tutorial("landing_hero_image")}
               aria-label="Ver cómo funciona Tu Boda Organizada en video"
             >
-              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" decoding="async" fetchpriority="high"/>
+              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" decoding="async" fetchPriority="high"/>
               <span className="landing-v11-hero-play-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
             </button>
             <div className="landing-v11-hero-float is-budget"><ProductIcon name="budget" size={17}/><span><b>Proveedor → Pago</b><small>Presupuesto actualizado</small></span></div>
@@ -2707,9 +2716,14 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             />
           </div>
           <p className="landing-v11-video-help">En el celular, podés girarlo en horizontal y usar pantalla completa.</p>
-          <div className="landing-v11-tutorial-cta">
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD 37</button>
-            <span>Pago único · moneda local vía Hotmart · garantía de 7 días</span>
+          <div className="landing-v11-tutorial-cta landing-v11-tutorial-offer">
+            <div className="landing-v11-tutorial-offer-head">
+              <small>Todo incluido · Pago único</small>
+              <strong>App completa + Guía 55 págs + 9 Excel</strong>
+            </div>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Quiero organizar mi boda · USD 37 →</button>
+            <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
+            <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>
         </div>
       </section>
@@ -2754,6 +2768,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section id="landing-budget-calculator" className="responsive-shell landing-v11-section" data-ga-section="budget_calculator">
         <LandingBudgetCalculator
           onBuy={()=>buy("landing_calculator")}
+          onGuide={guide}
           trackEvent={trackProductEvent}
           preset={budgetPreset}
         />
