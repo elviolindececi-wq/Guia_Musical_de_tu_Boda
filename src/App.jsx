@@ -39,6 +39,7 @@ const supabase = SB_URL && SB_KEY
       }
     })
   : null;
+export { supabase };
 
 
 const HOTMART_CHECKOUT_URL = "https://pay.hotmart.com/W106077396L?checkoutMode=10&bid=1783991520846";
@@ -49,6 +50,9 @@ const XMAS_COUPON_PARAMS = {off:"hl2ic303", offDiscount:"NAVIDAD2026"};
 const PURCHASE_PRICE_FULL_USD = 37;
 const PURCHASE_PRICE_USD = XMAS_PROMO_ACTIVE ? 27 : PURCHASE_PRICE_FULL_USD;
 const PURCHASE_PRICE_LABEL = `USD ${PURCHASE_PRICE_USD} · pago único`;
+const ADMIN_EMAILS = ["elviolindececi@gmail.com"];
+const NO_CARD_WHATSAPP = "595985689454";
+const NO_CARD_WHATSAPP_URL = `https://wa.me/${NO_CARD_WHATSAPP}?text=${encodeURIComponent(`¡Hola Ceci! Quiero Tu Boda Organizada (USD ${PURCHASE_PRICE_USD}) pero no tengo tarjeta. ¿Cómo pago por transferencia?`)}`;
 const FREE_GUIDE_URL = "/guias/nos-comprometimos-guia-gratuita.pdf";
 const FULL_GUIDE_ENDPOINT = "/api/full-guide";
 const EXCEL_DOWNLOAD_ENDPOINT = "/api/excel-download";
@@ -2392,6 +2396,14 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
   </div>;
 }
 
+function NoCardWhatsApp({placement="landing",compact=false}){
+  return <p className="no-card-whatsapp" style={{fontFamily:"'Lora',serif",fontSize:compact?".82rem":".95rem",lineHeight:1.5,textAlign:"center",margin:compact?"12px 0 0":"22px auto 0",maxWidth:620,color:"rgba(26,26,20,.7)"}}>
+    ¿No tenés tarjeta?{" "}
+    <a href={NO_CARD_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={()=>{try{trackProductEvent?.("no_card_whatsapp_click",{placement});}catch(e){}}} style={{color:"#4A5E3A",fontWeight:700,textDecoration:"underline"}}>Escribinos por WhatsApp</a>
+    {" "}y pagás por transferencia bancaria.
+  </p>;
+}
+
 function LandingFaq({trackEvent}){
   const items = [
     ["¿Tengo que cargar toda mi boda para empezar?","No. Podés empezar por lo que ya tenés: tus invitados, algunos proveedores o tu presupuesto actual. La idea es ordenar lo que ya estás administrando, no pedirte que reconstruyas todo en una tarde."],
@@ -2401,7 +2413,8 @@ function LandingFaq({trackEvent}){
     ["¿Puedo asignar responsables?","Sí. La checklist permite trabajar con responsables y el cronograma también contempla responsables para los momentos del día. Además, vos y tu pareja pueden entrar con la misma cuenta desde el celular o la compu para ver y actualizar la boda juntos cuando quieran."],
     ["¿Funciona desde el celular?","Sí. La aplicación y la landing son responsive. Algunas tareas visuales complejas, como diseñar el salón con mucho detalle, son naturalmente más cómodas en una pantalla grande."],
     ["¿Cómo funciona la inteligencia artificial?","La IA se usa en la construcción de la propuesta musical: toma datos reales de la pareja, tipo de ceremonia, gustos, restricciones, idioma, momentos y canciones personales para preparar un guion musical. La ayuda “Ceci te guía” dentro de las pantallas usa respuestas preparadas, no un chat abierto."],
-    ["¿El pago de USD 37 es único?","Sí. Es un único pago de USD 37 sin suscripción mensual ni renovaciones automáticas. Al pasar al checkout seguro de Hotmart, el importe se convierte automáticamente a tu moneda local."],
+    [`¿El pago de USD ${PURCHASE_PRICE_USD} es único?`,`Sí. Es un único pago de USD ${PURCHASE_PRICE_USD}${XMAS_PROMO_ACTIVE?` (precio de Navidad con el cupón NAVIDAD2026, ya aplicado en el checkout; el precio regular es USD ${PURCHASE_PRICE_FULL_USD})`:""} sin suscripción mensual ni renovaciones automáticas. Al pasar al checkout seguro de Hotmart, el importe se convierte automáticamente a tu moneda local.`],
+    ["¿No tenés tarjeta?","Escribinos por WhatsApp y te pasamos los datos para pagar por transferencia bancaria. Apenas confirmamos el pago, habilitamos tu acceso con tu email y entrás igual que cualquier compra."],
     ["¿Puedo pagar en mi moneda local y tengo garantía?","Sí. El pago se procesa de forma 100% segura vía Hotmart, que convierte automáticamente el precio a tu moneda local (pesos mexicanos, argentinos, colombianos, chilenos, guaraníes, dólares, etc.) y habilita tarjetas y medios locales según tu país. Además, contás con garantía de devolución de 7 días de Hotmart: si entrás, probás el sistema y sentís que no es para vos, pedís el reembolso en un clic sin preguntas."],
     ["¿Puedo verla antes de comprar?","Sí. “Ver cómo funciona” te lleva directamente al tutorial en video. Además, en esta página podés probar la calculadora de presupuesto y una versión simple del diseñador de salón sin registrarte."],
     ["¿Qué pasa con mis datos y los datos de mis invitados?","La planificación se guarda asociada a la cuenta del usuario en Supabase y el acceso a los datos de la app se controla por usuario. El producto no está planteado para vender los datos de clientes a terceros."],
@@ -3025,6 +3038,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section className="responsive-shell landing-v11-section" data-ga-section="faq">
         <LandingSectionHeading eyebrow="Preguntas frecuentes" title="Antes de sumar una herramienta, está bien querer saber exactamente qué hace." align="center"/>
         <LandingFaq trackEvent={trackProductEvent}/>
+        <NoCardWhatsApp placement="landing_faq"/>
       </section>
 
       <section className="landing-v11-closing-section" data-ga-section="closing_cta">
@@ -3038,6 +3052,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_final")}>Ver cómo funciona</button>
             </div>
             <small>Pago único vía Hotmart · conversión automática a tu moneda local · garantía de 7 días · acceso inmediato</small>
+            <NoCardWhatsApp placement="landing_final" compact/>
           </div>
         </div>
       </section>
@@ -3665,8 +3680,9 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
         autoComplete="tel"
       />
       {error&&<p style={{fontFamily:"'Lora',serif",fontSize:".92rem",color:"#b64343",lineHeight:1.45,margin:"8px 0 12px"}}>{error}</p>}
-      <button className="pbtn" disabled={loading} onClick={submit} style={{width:"100%",marginTop:8}}>{loading?"Preparando pago...":"Ir al pago seguro · USD 37 · pago único →"}</button>
+      <button className="pbtn" disabled={loading} onClick={submit} style={{width:"100%",marginTop:8}}>{loading?"Preparando pago...":`Ir al pago seguro · ${PURCHASE_PRICE_LABEL} →`}</button>
       <p style={{fontFamily:"'Lora',serif",fontSize:".78rem",color:DIMSOFT,lineHeight:1.45,textAlign:"center",margin:"14px 0 0"}}>El pago se procesa en Hotmart. Usá el mismo email para comprar y para crear tu acceso.</p>
+      <NoCardWhatsApp placement="purchase_form" compact/>
     </div>
   </div>;
 }
@@ -3677,8 +3693,9 @@ function LockedAccessScreen({email,onBuy,onLogout,onCreateAccess}){
       <div className="brand-logo" style={{marginBottom:14}}>El Violín de Ceci</div>
       <h1 className="brand-title" style={{fontSize:"clamp(1.8rem,6vw,2.35rem)",margin:"0 0 10px"}}>Tu cuenta todavía no está habilitada</h1>
       <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 22px"}}>No encontramos una compra aprobada para <strong>{email}</strong>. Si acabás de pagar, esperá la confirmación de Hotmart y volvé a entrar con el mismo email.</p>
-      <button className="pbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>Comprar el acceso · USD 37 · pago único →</button>
+      <button className="pbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>Comprar el acceso · {PURCHASE_PRICE_LABEL} →</button>
       <button className="gbtn" onClick={onCreateAccess} style={{width:"100%",marginBottom:10}}>Usar otro email</button>
+      <NoCardWhatsApp placement="locked_screen" compact/>
       <button onClick={onLogout} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:DIM,textDecoration:"underline",cursor:"pointer",padding:8}}>Cerrar sesión</button>
     </div>
   </div>;
@@ -3830,7 +3847,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
 
       {mode==="signup"&&<p style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.45,color:"rgba(26,26,20,.45)",margin:"14px 0 0"}}>La app verificará automáticamente que exista una compra aprobada para este email.</p>}
       {onBuy&&<div className="auth-purchase-cta">
-        <span><strong>Acceso completo · USD 37 · pago único</strong><small>Acceso inmediato · sin suscripción</small></span>
+        <span><strong>Acceso completo · {PURCHASE_PRICE_LABEL}</strong><small>Acceso inmediato · sin suscripción</small></span>
         <button type="button" onClick={onBuy}>Organizar mi boda →</button>
       </div>}
     </div>
@@ -13892,7 +13909,7 @@ function ToolsHub({user,hasResults,isDemo=false,onGoModule,onViewResults,onStart
 
       {isDemo&&<div style={{background:"#FFFDF8",border:"1px solid rgba(74,94,58,.18)",borderRadius:16,padding:"13px 15px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
         <div style={{fontFamily:"'Lora',serif",fontSize:".84rem",lineHeight:1.5,color:"rgba(26,26,20,.66)"}}><strong style={{color:"#4A5E3A"}}>Prueba gratuita.</strong> Podés recorrer y cargar datos temporales. Se borran al recargar o salir.</div>
-        <button className="lbtn" onClick={onRequestPurchase}>Guardar mi planificación · USD 37 · pago único</button>
+        <button className="lbtn" onClick={onRequestPurchase}>Guardar mi planificación · {PURCHASE_PRICE_LABEL}</button>
       </div>}
 
       {groups.map(group=><section className="tools-v10-section" key={group.title}>
@@ -13921,9 +13938,12 @@ function AccountScreen({user,isDemo=false,onLogin,onBuy,onLogout}){
       <p className="brand-copy" style={{fontSize:".98rem",margin:"0 0 22px"}}>{isDemo?"La prueba no requiere cuenta. Para guardar tu planificación, ingresá con el email usado en Hotmart.":`Sesión iniciada como ${user?.email||"usuario"}.`}</p>
       {isDemo?<>
         <button className="pbtn" onClick={onLogin} style={{width:"100%",marginBottom:10}}>Ya compré: iniciar sesión →</button>
-        <button className="gbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>Comprar acceso completo · USD 37 · pago único</button>
+        <button className="gbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>Comprar acceso completo · {PURCHASE_PRICE_LABEL}</button>
         <button onClick={onLogout} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:"rgba(26,26,20,.5)",textDecoration:"underline",cursor:"pointer",padding:10}}>Salir de la prueba</button>
-      </>:<button className="gbtn" onClick={onLogout} style={{width:"100%"}}>Cerrar sesión</button>}
+      </>:<>
+        {ADMIN_EMAILS.includes(String(user?.email||"").toLowerCase())&&<a className="pbtn" href="/admin" style={{display:"block",width:"100%",marginBottom:10,textDecoration:"none",boxSizing:"border-box"}}>Panel de administración →</a>}
+        <button className="gbtn" onClick={onLogout} style={{width:"100%"}}>Cerrar sesión</button>
+      </>}
     </div>
   </div>;
 }
@@ -13945,7 +13965,7 @@ function DemoPurchaseBar({onBuy,withNav=true}){
         <strong>Estás probando gratis</strong>
         <span>Comprá para guardar y descargar las plantillas en Excel.</span>
       </div>
-      <button type="button" onClick={onBuy}>Comprar acceso · USD 37 · pago único</button>
+      <button type="button" onClick={onBuy}>Comprar acceso · {PURCHASE_PRICE_LABEL}</button>
     </aside>
     <div className={`demo-purchase-spacer ${withNav?"":"no-nav"}`} aria-hidden="true"/>
   </>;
@@ -13956,12 +13976,12 @@ function UniversalPurchaseCTA({onBuy,withNav=false,isDemo=false,view=""}){
     <aside className={`purchase-everywhere-cta no-print ${withNav?"with-nav":"no-nav"}`} aria-label="Comprar acceso completo">
       <div className="purchase-everywhere-copy">
         <span className="purchase-everywhere-eyebrow">{isDemo?"Guardá lo que estás organizando":"Tu boda organizada"}</span>
-        <strong>Acceso completo · USD 37 · pago único</strong>
+        <strong>Acceso completo · {PURCHASE_PRICE_LABEL}</strong>
         <small>Pago único · acceso inmediato · sin suscripción</small>
       </div>
       <button type="button" onClick={()=>onBuy?.(`purchase_everywhere_${view||"unknown"}`)}>
         Organizar mi boda
-        <span>USD 37 · pago único →</span>
+        <span>{PURCHASE_PRICE_LABEL} →</span>
       </button>
     </aside>
     <div className={`purchase-everywhere-spacer ${withNav?"with-nav":"no-nav"}`} aria-hidden="true"/>
