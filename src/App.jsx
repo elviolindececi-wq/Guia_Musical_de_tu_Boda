@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import PhoneInput, { isValidPhoneNumber, getCountryCallingCode } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import "./app.css";
+import LandingSeatingDemo from "./modules/LandingSeatingDemo.jsx";
 import {
   sendGa4Event,
   trackVirtualPageView,
@@ -49,10 +50,10 @@ const XMAS_PROMO_ACTIVE = Date.now() < XMAS_PROMO_ENDS_AT;
 const XMAS_COUPON_PARAMS = {off:"hl2ic303", offDiscount:"NAVIDAD2026"};
 const PURCHASE_PRICE_FULL_USD = 37;
 const PURCHASE_PRICE_USD = XMAS_PROMO_ACTIVE ? 27 : PURCHASE_PRICE_FULL_USD;
-const PURCHASE_PRICE_LABEL = `USD ${PURCHASE_PRICE_USD} · pago único`;
+export const PURCHASE_PRICE_LABEL = `USD ${PURCHASE_PRICE_USD} · pago único`;
 const ADMIN_EMAILS = ["elviolindececi@gmail.com"];
 const NO_CARD_WHATSAPP = "595985689454";
-const NO_CARD_WHATSAPP_URL = `https://wa.me/${NO_CARD_WHATSAPP}?text=${encodeURIComponent(`¡Hola Ceci! Quiero Tu Boda Organizada (USD ${PURCHASE_PRICE_USD}) pero no tengo tarjeta. ¿Cómo pago por transferencia?`)}`;
+export const NO_CARD_WHATSAPP_URL = `https://wa.me/${NO_CARD_WHATSAPP}?text=${encodeURIComponent(`¡Hola Ceci! Quiero Tu Boda Organizada (USD ${PURCHASE_PRICE_USD}) pero no tengo tarjeta. ¿Cómo pago por transferencia?`)}`;
 const FREE_GUIDE_URL = "/guias/nos-comprometimos-guia-gratuita.pdf";
 const FULL_GUIDE_ENDPOINT = "/api/full-guide";
 const EXCEL_DOWNLOAD_ENDPOINT = "/api/excel-download";
@@ -148,7 +149,7 @@ const captureMarketingParams = () => {
   return merged;
 };
 
-const buildHotmartCheckoutUrl = (checkoutUrl = HOTMART_CHECKOUT_URL) => {
+export const buildHotmartCheckoutUrl = (checkoutUrl = HOTMART_CHECKOUT_URL) => {
   if(typeof window === "undefined") return checkoutUrl;
   try {
     const marketingParams = captureMarketingParams();
@@ -176,7 +177,7 @@ const DEMO_BLOCKED_VIEWS = new Set(["results","generating"]);
 const START_PROFILE_KEY = "ceci_start_profile_v1";
 const PRODUCT_EVENTS_KEY = "ceci_product_events_v1";
 
-const trackProductEvent = (name, payload={}) => {
+export const trackProductEvent = (name, payload={}) => {
   const event = { name, payload, at:new Date().toISOString() };
   try {
     const current = JSON.parse(localStorage.getItem(PRODUCT_EVENTS_KEY) || "[]");
@@ -2843,15 +2844,12 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section className="responsive-shell landing-v11-section landing-v12-salon-section" data-ga-section="salon_demo">
         <div className="landing-v12-salon-intro">
           <span className="landing-v11-eyebrow">Diseño del salón</span>
-          <h2>Probá cómo podría verse tu salón.</h2>
-          <p>Elegí una base y mové las mesas con el dedo. En la plataforma completa podés trabajar el espacio con mucho más detalle.</p>
+          <h2>Probá sentar a tus invitados.</h2>
+          <p>Sentá a 40 invitados de ejemplo, marcá quién no puede compartir mesa y dejá que se ordene solo. Se abre en pantalla completa y volvés acá con un toque.</p>
         </div>
 
         <div id="landing-salon-demo" className="landing-v13-anchor">
-          <LandingSalonMiniDemo
-            onBuy={()=>buy("landing_salon_demo")}
-            trackEvent={trackProductEvent}
-          />
+          <LandingSeatingDemo trackEvent={trackProductEvent}/>
 
           <div className="landing-v13-between-hook">
             <span>Las mesas son solo una parte.</span>
