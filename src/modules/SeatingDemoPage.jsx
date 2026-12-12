@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { buildHotmartCheckoutUrl, trackProductEvent, PURCHASE_PRICE_LABEL, PURCHASE_PRICE_USD, NO_CARD_WHATSAPP_URL } from "../App.jsx";
 import { trackBeginCheckout } from "../analytics.js";
 import { closeDemoMesas } from "../nav.js";
+import SalonCanvas from "./SalonCanvas.jsx";
 import "./SeatingDemoPage.css";
+import "./SalonCanvas.css";
 
 // Demo completa del organizador de mesas: invitados, grupos, reglas de conflicto,
 // orden automático y capacidad por mesa. No guarda nada.
@@ -39,17 +41,20 @@ export default function SeatingDemoPage() {
   const [sheetQuery, setSheetQuery] = useState("");
   const [sheetGroup, setSheetGroup] = useState("all");
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [sizeOpen, setSizeOpen] = useState(false);
+  const [roomW, setRoomW] = useState(18);
+  const [roomH, setRoomH] = useState(14);
   const openSheet = (tid) => { setSheetTable(tid); setSheetPick([]); setSheetQuery(""); setSheetGroup("all"); track("seating_demo_sheet_opened"); };
   const closeSheet = () => { setSheetTable(null); setSheetPick([]); };
 
   useEffect(() => {
-    if (!sheetTable && !rulesOpen) return;
+    if (!sheetTable && !rulesOpen && !sizeOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") { setSheetTable(null); setRulesOpen(false); } };
+    const onKey = (e) => { if (e.key === "Escape") { setSheetTable(null); setRulesOpen(false); setSizeOpen(false); } };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-  }, [sheetTable, rulesOpen]);
+  }, [sheetTable, rulesOpen, sizeOpen]);
   const djTableId = tables[tables.length - 1].id;
 
   useEffect(() => {
@@ -115,7 +120,7 @@ export default function SeatingDemoPage() {
     track("seating_demo_add_table");
   };
 
-  const reset = () => { setTables(makeTables(6)); setSeats({}); setRules(INITIAL_RULES); setSelected(null); setOpenTable(null); track("seating_demo_reset"); };
+  const reset = () => { setRoomW(18); setRoomH(14); setTables(makeTables(6)); setSeats({}); setRules(INITIAL_RULES); setSelected(null); setOpenTable(null); track("seating_demo_reset"); };
 
   const addRule = () => {
     const { a, b } = ruleForm || {};
@@ -142,6 +147,50 @@ export default function SeatingDemoPage() {
         : selected
           ? { tone: "info", text: `Tocá la mesa donde querés sentar a ${byId[selected].name}.` }
           : { tone: "info", text: "Tocá un invitado de la lista y después una mesa, o probá el orden automático." };
+
+  const LockedStrip = () => (
+    <button type="button" className="salon-lock" onClick={() => { setSizeOpen(true); track("seating_demo_locked_strip"); }}>
+      <span className="salon-lock-title">🔒 Con el organizador completo diseñás tu salón real</span>
+      <span className="salon-lock-items">Forma del salón (L, U, oval) · mesas redondas, cuadradas, rectangulares e imperiales · medidas de cada mesa · estilos de decoración · pista, barra, torta y mobiliario</span>
+      <span className="salon-lock-more">Ver qué incluye →</span>
+    </button>
+  );
+
+  const sizeSheet = sizeOpen && (
+    <div className="sdp-sheet-wrap" onClick={() => setSizeOpen(false)}>
+      <div className="sdp-sheet salon-size" role="dialog" aria-label="Medidas del salón" onClick={(e) => e.stopPropagation()}>
+        <div className="sdp-sheet-handle" />
+        <div className="sdp-sheet-head">
+          <div><b>📐 Medidas del salón</b><small>Las mesas se reacomodan solas</small></div>
+          <button type="button" onClick={() => setSizeOpen(false)} aria-label="Cerrar">×</button>
+        </div>
+        <div className="salon-size-presets">
+          {[["Íntimo", 12, 10], ["Mediano", 18, 14], ["Grande", 26, 20]].map(([l, w, h]) => (
+            <button key={l} type="button" className={roomW === w && roomH === h ? "is-on" : ""} onClick={() => { setRoomW(w); setRoomH(h); track("seating_demo_size_preset", { preset: l }); }}>{l}<small>{w} × {h} m</small></button>
+          ))}
+        </div>
+        {[["Ancho", roomW, setRoomW], ["Largo", roomH, setRoomH]].map(([l, v, set]) => (
+          <div key={l} className="salon-size-row">
+            <span>{l}</span>
+            <div className="salon-stepper">
+              <button type="button" onClick={() => set(Math.max(10, v - 1))} aria-label={`Menos ${l}`}>−</button>
+              <b>{v} m</b>
+              <button type="button" onClick={() => set(Math.min(40, v + 1))} aria-label={`Más ${l}`}>+</button>
+            </div>
+          </div>
+        ))}
+        <div className="salon-size-locked">
+          <span className="salon-size-locked-title">🔒 En el organizador completo también podés</span>
+          <div className="salon-size-chips">
+            {["Salón en L, U u oval", "Mesas imperiales", "Mesas rectangulares", "Mesas cuadradas", "Medidas de cada mesa", "Capacidad por mesa", "8 estilos de decoración", "Pista, barra y torta", "Mobiliario y decoración", "Guardar varias versiones"].map((c) => (
+              <button key={c} type="button" onClick={() => { say(`"${c}" está en el organizador completo 🔒`, "info"); track("seating_demo_locked_click", { feature: c }); }}>🔒 {c}</button>
+            ))}
+          </div>
+          <button type="button" className="sdp-sheet-cta" onClick={() => buy("seating_demo_size_sheet")}>Desbloquear el diseñador completo · USD {PURCHASE_PRICE_USD} →</button>
+        </div>
+      </div>
+    </div>
+  );
 
   // ---------- Versión celular: mesas primero + panel inferior para sentar varios a la vez ----------
   if (isMobile) {
@@ -197,26 +246,9 @@ export default function SeatingDemoPage() {
           </div>
 
           <section className="sdp-m-room">
-            <div className="sdp-m-stage"><span>Mesa principal</span><span className="is-dance">Pista</span></div>
-            <div className="sdp-tables">
-              {tables.map((t) => {
-                const list = tableGuests[t.id];
-                const full = list.length >= t.capacity;
-                return (
-                  <div key={t.id} className="sdp-table-wrap">
-                    <button type="button" className={`sdp-table${full ? " is-full" : ""}${alertTables.has(t.id) ? " is-alert" : ""}`} onClick={() => openSheet(t.id)} aria-label={`Mesa ${t.id}, ${list.length} de ${t.capacity}. Tocá para sentar invitados`}>
-                      {Array.from({ length: t.capacity }).map((_, i) => {
-                        const g = list[i];
-                        const ang = (i / t.capacity) * Math.PI * 2 - Math.PI / 2;
-                        return <span key={i} className={`sdp-seat${g ? " is-taken" : ""}`} style={{ left: `${50 + Math.cos(ang) * 39}%`, top: `${50 + Math.sin(ang) * 39}%`, background: g ? GROUPS[g.group].color : undefined }}>{g ? initials(g.name) : ""}</span>;
-                      })}
-                      <span className="sdp-table-top"><b>Mesa {t.id}</b><small>{list.length}/{t.capacity}</small>{!full && list.length === 0 && <em>+ sentar</em>}</span>
-                    </button>
-                    {t.id === djTableId && <span className="sdp-dj">🎧 junto al DJ</span>}
-                  </div>
-                );
-              })}
-            </div>
+            <SalonCanvas compact roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables}
+              onTableClick={openSheet} onOpenSize={() => { setSizeOpen(true); track("seating_demo_size_opened"); }} />
+            <LockedStrip />
             <div className="sdp-legend">
               {Object.entries(GROUPS).map(([k, g]) => <span key={k}><i style={{ background: g.color }} />{g.label}</span>)}
             </div>
@@ -236,7 +268,7 @@ export default function SeatingDemoPage() {
           </section>
         </main>
 
-        {toast && !sheetTable && !rulesOpen && (
+        {toast && !sheetTable && !rulesOpen && !sizeOpen && (
           <div className={`sdp-m-toast is-${toast.tone}`} role="status">
             <span>{toast.tone === "warn" ? "⚠️ " : toast.tone === "ok" ? "🎉 " : "👉 "}{toast.text}</span>
             {toast.table && <button type="button" onClick={() => openSheet(toast.table)}>Ver</button>}
@@ -299,6 +331,7 @@ export default function SeatingDemoPage() {
           </div>
         )}
 
+        {sizeSheet}
         {rulesOpen && (
           <div className="sdp-sheet-wrap" onClick={() => setRulesOpen(false)}>
             <div className="sdp-sheet" role="dialog" aria-label="Reglas de conflicto" onClick={(e) => e.stopPropagation()}>
@@ -436,45 +469,17 @@ export default function SeatingDemoPage() {
           </div>
 
           <section className={`sdp-card sdp-room${selected ? " is-picking" : ""}`}>
-            <div className="sdp-room-top">
-              <span className="sdp-head-table">Mesa principal · Novios</span>
-              <span className="sdp-dance">Pista de baile</span>
-            </div>
-            <div className="sdp-tables">
-              {tables.map((t) => {
-                const list = tableGuests[t.id];
-                const full = list.length >= t.capacity;
-                return (
-                  <div key={t.id} className="sdp-table-wrap">
-                    <button
-                      type="button"
-                      className={`sdp-table${full ? " is-full" : ""}${alertTables.has(t.id) ? " is-alert" : ""}${openTable === t.id ? " is-open" : ""}`}
-                      onClick={() => clickTable(t.id)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => { e.preventDefault(); const gid = e.dataTransfer.getData("text/plain"); if (gid) clickTable(t.id, gid); }}
-                      aria-label={`Mesa ${t.id}, ${list.length} de ${t.capacity}`}
-                    >
-                      {Array.from({ length: t.capacity }).map((_, i) => {
-                        const g = list[i];
-                        const ang = (i / t.capacity) * Math.PI * 2 - Math.PI / 2;
-                        return <span key={i} className={`sdp-seat${g ? " is-taken" : ""}`} title={g?.name}
-                          style={{ left: `${50 + Math.cos(ang) * 39}%`, top: `${50 + Math.sin(ang) * 39}%`, background: g ? GROUPS[g.group].color : undefined }}>{g ? initials(g.name) : ""}</span>;
-                      })}
-                      <span className="sdp-table-top"><b>Mesa {t.id}</b><small>{list.length}/{t.capacity}</small></span>
-                    </button>
-                    {t.id === djTableId && <span className="sdp-dj">🎧 junto al DJ</span>}
-                    {openTable === t.id && (
-                      <div className="sdp-pop">
-                        <div><b>Mesa {t.id}</b><button type="button" onClick={() => setOpenTable(null)} aria-label="Cerrar">×</button></div>
-                        {list.length === 0 ? <p>Vacía. Elegí un invitado de la lista.</p> : list.map((g) => (
-                          <span key={g.id} className="sdp-pop-row"><i style={{ background: GROUPS[g.group].color }} />{g.name}<button type="button" onClick={() => unseat(g.id)}>Quitar</button></span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <SalonCanvas roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables} picking={!!selected}
+              onTableClick={(tid) => clickTable(tid)} onTableDrop={(tid, gid) => gid && clickTable(tid, gid)} onOpenSize={() => { setSizeOpen(true); track("seating_demo_size_opened"); }} />
+            {openTable && (
+              <div className="sdp-pop is-inline">
+                <div><b>Mesa {openTable}</b><button type="button" onClick={() => setOpenTable(null)} aria-label="Cerrar">×</button></div>
+                {tableGuests[openTable].length === 0 ? <p>Vacía. Elegí un invitado de la lista y tocá la mesa.</p> : tableGuests[openTable].map((g) => (
+                  <span key={g.id} className="sdp-pop-row"><i style={{ background: GROUPS[g.group].color }} />{g.name}<button type="button" onClick={() => unseat(g.id)}>Quitar</button></span>
+                ))}
+              </div>
+            )}
+            <LockedStrip />
             <div className="sdp-legend">
               {Object.entries(GROUPS).map(([k, g]) => <span key={k}><i style={{ background: g.color }} />{g.label}</span>)}
             </div>
@@ -504,6 +509,7 @@ export default function SeatingDemoPage() {
           <a href={NO_CARD_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("no_card_whatsapp_click", { placement: "seating_demo" })}>¿No tenés tarjeta? Escribinos por WhatsApp</a>
         </div>
       </footer>
+      {sizeSheet}
     </div>
   );
 }

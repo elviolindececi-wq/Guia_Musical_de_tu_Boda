@@ -1,0 +1,52 @@
+.salon-cv{display:flex;flex-direction:column;gap:8px}
+.salon-cv-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.salon-cv-size{border:1px solid rgba(74,94,58,.18);background:#fff;border-radius:99px;padding:7px 12px;font-size:.8rem;font-weight:700;color:#1A1A14;cursor:pointer}
+.salon-cv-size:hover{border-color:#4A5E3A}
+.salon-cv-zoom{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid rgba(74,94,58,.18);border-radius:99px;padding:3px}
+.salon-cv-zoom button{border:0;background:#F4EDE0;width:30px;height:30px;border-radius:50%;font-size:1.1rem;font-weight:700;color:#4A5E3A;cursor:pointer;line-height:1}
+.salon-cv-zoom button:disabled{opacity:.35;cursor:default}
+.salon-cv-zoom button.is-fit{width:auto;padding:0 10px;font-size:.72rem;border-radius:99px}
+.salon-cv-zoom span{font-size:.72rem;font-weight:700;min-width:38px;text-align:center;color:rgba(26,26,20,.6)}
+.salon-cv-view{position:relative;overflow:auto;border-radius:16px;background:#EFE6D6;padding:8px;max-height:min(70vh,580px);touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.salon-cv-room{position:relative;margin:0 auto;border-radius:10px;border:2px solid rgba(74,94,58,.35);box-shadow:0 6px 20px rgba(74,94,58,.10);
+  background-color:#FBF5EA;background-image:linear-gradient(rgba(74,94,58,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(74,94,58,.07) 1px,transparent 1px)}
+.salon-cv-dim{position:absolute;font-size:10px;font-weight:700;color:rgba(74,94,58,.7);background:rgba(251,245,234,.92);padding:1px 6px;border-radius:99px;pointer-events:none}
+.salon-cv-dim.is-w{top:-1px;right:8px;transform:translateY(-50%)}
+.salon-cv-dim.is-h{left:-1px;bottom:10px;transform:translateX(-50%) rotate(-90deg);transform-origin:center}
+.salon-cv-el{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;font-weight:700;border-radius:99px;white-space:nowrap;pointer-events:none}
+.salon-cv-el.is-head{background:#EBD9B4;border:1px solid rgba(201,169,110,.7);color:#7A5B22}
+.salon-cv-el.is-dance{border-radius:12px;border:1px dashed rgba(74,94,58,.4);color:#4A5E3A;background:repeating-conic-gradient(rgba(74,94,58,.10) 0 25%,rgba(255,255,255,.5) 0 50%) 0 0/24px 24px}
+.salon-cv-el.is-dj{background:#4A5E3A;color:#F5EFE0;padding:3px 8px;border-radius:8px}
+.salon-cv-el.is-bar{background:#E3D6BF;color:#6B5B3E;padding:3px 8px;border-radius:8px}
+.sdp .salon-cv-table{position:absolute!important;transform:translate(-50%,-50%);max-width:none!important;aspect-ratio:1}
+.sdp .salon-cv-table:hover{transform:translate(-50%,-50%) scale(1.03)}
+.salon-cv-table .sdp-table-top{line-height:1.15}
+.salon-cv-table .sdp-table-top b{font-size:1em}
+.salon-cv-table .sdp-table-top small{font-size:.85em}
+.salon-cv-djtag{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);font-size:9px;font-weight:700;background:#4A5E3A;color:#F5EFE0;border-radius:99px;padding:1px 6px;white-space:nowrap}
+.salon-cv.is-picking .salon-cv-table:not(.is-full) .sdp-table-top{border-color:#4A5E3A;box-shadow:0 0 0 5px rgba(74,94,58,.14)}
+.salon-cv-help{margin:0;font-size:.74rem;color:rgba(26,26,20,.55);text-align:center}
+
+.salon-lock{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px dashed rgba(201,169,110,.85);background:linear-gradient(135deg,#FFFDF8,#F7EEDC);border-radius:16px;padding:12px 14px;margin-top:10px;cursor:pointer;font-family:'Lora',serif}
+.salon-lock-title{font-weight:700;font-size:.88rem;color:#1A1A14}
+.salon-lock-items{font-size:.78rem;line-height:1.45;color:rgba(26,26,20,.66)}
+.salon-lock-more{font-size:.78rem;font-weight:700;color:#4A5E3A}
+
+.sdp-pop.is-inline{position:static;transform:none;width:auto;margin-top:10px;box-shadow:none}
+
+.salon-size-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.salon-size-presets button{border:1px solid rgba(74,94,58,.18);background:#fff;border-radius:14px;padding:9px 6px;font-weight:700;font-size:.84rem;color:#1A1A14;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.salon-size-presets button small{font-weight:400;font-size:.72rem;color:rgba(26,26,20,.55)}
+.salon-size-presets button.is-on{border-color:#4A5E3A;background:#F1F7EC;box-shadow:0 0 0 3px rgba(74,94,58,.12)}
+.salon-size-row{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;font-weight:700}
+.salon-stepper{display:flex;align-items:center;gap:10px}
+.salon-stepper button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(74,94,58,.2);background:#fff;font-size:1.2rem;font-weight:700;color:#4A5E3A;cursor:pointer}
+.salon-stepper b{min-width:56px;text-align:center;font-family:'Playfair Display',serif;font-size:1.05rem}
+.salon-size-locked{display:flex;flex-direction:column;gap:10px;background:#FBF4E6;border:1px dashed rgba(201,169,110,.8);border-radius:16px;padding:12px}
+.salon-size-locked-title{font-weight:700;font-size:.86rem}
+.salon-size-chips{display:flex;flex-wrap:wrap;gap:6px}
+.salon-size-chips button{border:1px solid rgba(201,169,110,.55);background:#fff;border-radius:99px;padding:6px 10px;font-size:.76rem;color:rgba(26,26,20,.72);cursor:pointer}
+@media (min-width:761px){
+  .sdp .sdp-sheet-wrap{align-items:center;justify-content:center}
+  .sdp .sdp-sheet{max-width:520px;border-radius:22px;max-height:84vh;overflow:auto}
+}
