@@ -27,15 +27,16 @@ export const makeTables = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 
 const shortName = (name) => name.replace(/^(Abuela|Abuelo|Tía|Tío|Prima|Primo|Padrino|Madrina|Nonna|Mamá de)\s+/, "");
 export const initials = (name) => shortName(name).slice(0, 2);
 
-export function autoAssign(tables, rules, djTableId) {
+export function autoAssign(guests, tables, rules, djTableId) {
+  const byIdL = Object.fromEntries(guests.map((g) => [g.id, g]));
   const seats = {};
   const count = Object.fromEntries(tables.map((t) => [t.id, 0]));
   const members = Object.fromEntries(tables.map((t) => [t.id, []]));
   const conflicts = (gid, tid) => rules.some(([a, b]) => (a === gid && members[tid].includes(b)) || (b === gid && members[tid].includes(a)));
   const fits = (g, t) => count[t.id] < t.capacity && !conflicts(g.id, t.id) && !(g.quiet && t.id === djTableId);
   Object.keys(GROUPS).forEach((gk) => {
-    GUESTS.filter((g) => g.group === gk).forEach((g) => {
-      const sameGroup = tables.filter((t) => members[t.id].some((m) => byId[m].group === gk) && fits(g, t));
+    guests.filter((g) => g.group === gk).forEach((g) => {
+      const sameGroup = tables.filter((t) => members[t.id].some((m) => byIdL[m].group === gk) && fits(g, t));
       const empty = tables.filter((t) => count[t.id] === 0 && fits(g, t));
       const any = tables.filter((t) => fits(g, t));
       const t = sameGroup[0] || empty[0] || any[0];

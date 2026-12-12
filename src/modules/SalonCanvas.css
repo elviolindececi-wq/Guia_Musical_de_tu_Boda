@@ -50,3 +50,11 @@
   .sdp .sdp-sheet-wrap{align-items:center;justify-content:center}
   .sdp .sdp-sheet{max-width:520px;border-radius:22px;max-height:84vh;overflow:auto}
 }
+.sdp .salon-cv-table{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sdp .salon-cv-table.is-dragging{cursor:grabbing;z-index:5;transform:translate(-50%,-50%) scale(1.06)}
+.sdp .salon-cv-table.is-dragging .sdp-table-top{box-shadow:0 14px 30px rgba(74,94,58,.28)}
+.sdp .salon-cv-table.is-drop .sdp-table-top{border-color:#C9A96E;background:#FFF8EA;box-shadow:0 0 0 6px rgba(201,169,110,.3)}
+.salon-cv-table .sdp-seat.is-taken{cursor:grab}
+.salon-cv-table .sdp-seat.is-lifted{opacity:.3}
+.salon-cv-ghost{position:fixed;z-index:60;transform:translate(-50%,-140%);color:#fff;font-family:'Lora',serif;font-weight:700;font-size:.8rem;padding:7px 12px;border-radius:99px;box-shadow:0 10px 24px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.salon-cv-zoom{flex-wrap:nowrap}

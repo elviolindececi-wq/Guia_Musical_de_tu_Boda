@@ -8,7 +8,7 @@ import "./LandingSeatingDemo.css";
 export default function LandingSeatingDemo({ trackEvent }) {
   const order = useMemo(() => {
     const tables = [1, 2, 3, 4].map((id) => ({ id, capacity: 6 }));
-    const seats = autoAssign(tables, INITIAL_RULES, 99);
+    const seats = autoAssign(GUESTS, tables, INITIAL_RULES, 99);
     return GUESTS.filter((g) => seats[g.id]).map((g) => [g, seats[g.id]]);
   }, []);
   const [n, setN] = useState(0);

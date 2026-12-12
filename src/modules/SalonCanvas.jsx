@@ -29,14 +29,26 @@ export function layoutTables(W, H, tables) {
 export default function SalonCanvas({
   roomW, roomH, tables, tableGuests, djTableId, alertTables, picking,
   onTableClick, onTableDrop, onOpenSize, compact = false,
+  tablePos = {}, onMoveTable, onGuestClick, onMoveGuest,
 }) {
   const viewRef = useRef(null);
   const [fitPpm, setFitPpm] = useState(30);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(compact ? 1.5 : 1);
+  const [dragPos, setDragPos] = useState(null);   // {tid, x, y} mientras se arrastra una mesa
+  const [ghost, setGhost] = useState(null);       // {gid, name, color, x, y, overTid} mientras se arrastra un invitado
+  const drag = useRef(null);
+  const centered = useRef(false);
   const anchor = useRef(null);
   const pinch = useRef(null);
 
-  const { pos, tooSmall } = useMemo(() => layoutTables(roomW, roomH, tables), [roomW, roomH, tables]);
+  const { pos: autoPos, tooSmall } = useMemo(() => layoutTables(roomW, roomH, tables), [roomW, roomH, tables]);
+  const clampX = (x) => Math.max(FOOT / 2, Math.min(roomW - FOOT / 2, x));
+  const clampY = (y) => Math.max(FOOT / 2, Math.min(roomH - FOOT / 2, y));
+  const posOf = (tid) => {
+    if (dragPos && dragPos.tid === tid) return dragPos;
+    const c = tablePos[tid];
+    return c ? { x: clampX(c.x), y: clampY(c.y) } : autoPos[tid];
+  };
   const ppm = fitPpm * zoom;
 
   // Escala para que el salón entero entre de ancho en la vista.
@@ -47,12 +59,63 @@ export default function SalonCanvas({
       const w = el.clientWidth - 16;
       const maxH = compact ? window.innerHeight * 0.58 : 560;
       setFitPpm(Math.max(8, Math.min(w / roomW, (maxH - 16) / roomH)));
+      if (compact && !centered.current) {
+        centered.current = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+          el.scrollTop = Math.max(0, (el.scrollHeight - el.clientHeight) * 0.45);
+        }));
+      }
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     return () => ro?.disconnect();
   }, [roomW, roomH, compact]);
+
+  // Arrastrar mesas (mover) e invitados (cambiar de mesa). Un toque sin movimiento = clic.
+  const onPointerDown = (e, tid) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const seatEl = e.target.closest("[data-gid]");
+    const gid = seatEl?.dataset.gid;
+    const p = posOf(tid);
+    drag.current = { tid, gid, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y, moved: false, pid: e.pointerId };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current; if (!d || d.pid !== e.pointerId) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < 7) return;
+    d.moved = true;
+    if (d.gid) {
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-tid]");
+      const g = guestInfo(d.gid);
+      setGhost({ gid: d.gid, name: g?.name || "", color: g?.color, x: e.clientX, y: e.clientY, overTid: under ? Number(under.dataset.tid) : null });
+    } else if (onMoveTable) {
+      setDragPos({ tid: d.tid, x: clampX(d.ox + dx / ppm), y: clampY(d.oy + dy / ppm) });
+    }
+  };
+  const onPointerUp = (e) => {
+    const d = drag.current; if (!d || d.pid !== e.pointerId) return;
+    drag.current = null;
+    if (!d.moved) {
+      if (d.gid && onGuestClick) onGuestClick(d.gid); else onTableClick(d.tid);
+      return;
+    }
+    if (d.gid) {
+      const target = ghost?.overTid ?? (document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-tid]")?.dataset.tid);
+      setGhost(null);
+      if (target && Number(target) !== d.tid && onMoveGuest) onMoveGuest(d.gid, Number(target));
+    } else if (dragPos && onMoveTable) {
+      onMoveTable(d.tid, { x: dragPos.x, y: dragPos.y });
+      setDragPos(null);
+    }
+  };
+  const onPointerCancel = () => { drag.current = null; setGhost(null); setDragPos(null); };
+  const guestInfo = (gid) => {
+    for (const t of tables) { const g = (tableGuests[t.id] || []).find((x) => x.id === gid); if (g) return { name: g.name, color: GROUPS[g.group].color }; }
+    return null;
+  };
 
   // Mantener el punto de foco al cambiar el zoom.
   useLayoutEffect(() => {
@@ -97,12 +160,12 @@ export default function SalonCanvas({
   return (
     <div className={`salon-cv${picking ? " is-picking" : ""}`}>
       <div className="salon-cv-bar">
-        <button type="button" className="salon-cv-size" onClick={onOpenSize}>📐 Salón: {roomW} m × {roomH} m</button>
+        <button type="button" className="salon-cv-size" onClick={onOpenSize}>📐 {compact ? `${roomW} × ${roomH} m` : `Salón: ${roomW} m × ${roomH} m`}</button>
         <div className="salon-cv-zoom">
           <button type="button" onClick={() => zoomTo(zoom / 1.35)} disabled={zoom <= 1} aria-label="Alejar">−</button>
           <span>{Math.round(zoom * 100)}%</span>
           <button type="button" onClick={() => zoomTo(zoom * 1.35)} disabled={zoom >= 3.2} aria-label="Acercar">+</button>
-          {zoom > 1 && <button type="button" className="is-fit" onClick={() => setZoom(1)}>Ver todo</button>}
+          <button type="button" className="is-fit" onClick={() => setZoom(1)} disabled={zoom === 1}>Ver todo</button>
         </div>
       </div>
 
@@ -116,16 +179,22 @@ export default function SalonCanvas({
           <div className="salon-cv-el is-bar" style={{ left: 1.3 * ppm, top: (roomH - 0.7) * ppm, fontSize: Math.max(7, Math.min(12, ppm * 0.38)) }}>Barra</div>
 
           {tables.map((t) => {
-            const p = pos[t.id]; if (!p) return null;
+            const p = posOf(t.id); if (!p) return null;
             const list = tableGuests[t.id] || [];
             const full = list.length >= t.capacity;
             return (
-              <button
+              <div
                 key={t.id}
-                type="button"
-                className={`sdp-table salon-cv-table${full ? " is-full" : ""}${alertTables.has(t.id) ? " is-alert" : ""}`}
+                role="button"
+                tabIndex={0}
+                data-tid={t.id}
+                className={`sdp-table salon-cv-table${full ? " is-full" : ""}${alertTables.has(t.id) ? " is-alert" : ""}${ghost?.overTid === t.id ? " is-drop" : ""}${dragPos?.tid === t.id ? " is-dragging" : ""}`}
                 style={{ left: p.x * ppm, top: p.y * ppm, width: tablePx }}
-                onClick={() => onTableClick(t.id)}
+                onPointerDown={(e) => onPointerDown(e, t.id)}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerCancel}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTableClick(t.id); } }}
                 onDragOver={onTableDrop ? (e) => e.preventDefault() : undefined}
                 onDrop={onTableDrop ? (e) => { e.preventDefault(); onTableDrop(t.id, e.dataTransfer.getData("text/plain")); } : undefined}
                 aria-label={`Mesa ${t.id}, ${list.length} de ${t.capacity}`}
@@ -133,19 +202,24 @@ export default function SalonCanvas({
                 {Array.from({ length: t.capacity }).map((_, i) => {
                   const g = list[i];
                   const ang = (i / t.capacity) * Math.PI * 2 - Math.PI / 2;
-                  return <span key={i} className={`sdp-seat${g ? " is-taken" : ""}`} title={g?.name}
+                  return <span key={i} data-gid={g ? g.id : undefined} className={`sdp-seat${g ? " is-taken" : ""}${ghost?.gid && g?.id === ghost.gid ? " is-lifted" : ""}`} title={g?.name}
                     style={{ left: `${50 + Math.cos(ang) * 39}%`, top: `${50 + Math.sin(ang) * 39}%`, background: g ? GROUPS[g.group].color : undefined, fontSize: seatFont }}>{g && seatFont >= 6 ? initials(g.name) : ""}</span>;
                 })}
                 <span className="sdp-table-top" style={{ fontSize: Math.max(7, Math.min(14, tablePx * 0.11)) }}>
                   <b>Mesa {t.id}</b><small>{list.length}/{t.capacity}</small>
                 </span>
                 {t.id === djTableId && tablePx > 70 && <span className="salon-cv-djtag">junto al DJ</span>}
-              </button>
+              </div>
             );
           })}
         </div>
       </div>
-      <p className="salon-cv-help">{tooSmall ? "⚠️ Con estas medidas las mesas quedan muy apretadas. Probá un salón más grande." : "Pellizcá para hacer zoom y deslizá para recorrer el salón."}</p>
+      {ghost && (
+        <div className="salon-cv-ghost" style={{ left: ghost.x, top: ghost.y, background: ghost.color }}>
+          {ghost.name}{ghost.overTid ? ` → Mesa ${ghost.overTid}` : ""}
+        </div>
+      )}
+      <p className="salon-cv-help">{tooSmall && !Object.keys(tablePos).length ? "⚠️ Con estas medidas las mesas quedan muy apretadas. Probá un salón más grande." : compact ? "Arrastrá una mesa para moverla · Tocá un invitado para ver su ficha o arrastralo a otra mesa · Pellizcá para hacer zoom" : "Arrastrá las mesas para moverlas · Arrastrá un invitado a otra mesa o tocalo para ver su ficha · Ctrl + rueda para zoom"}</p>
     </div>
   );
 }

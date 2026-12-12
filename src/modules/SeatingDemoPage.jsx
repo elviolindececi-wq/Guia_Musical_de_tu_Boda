@@ -9,7 +9,7 @@ import "./SalonCanvas.css";
 // Demo completa del organizador de mesas: invitados, grupos, reglas de conflicto,
 // orden automático y capacidad por mesa. No guarda nada.
 
-import { GROUPS, GUESTS, byId, INITIAL_RULES, makeTables, initials, autoAssign } from "./seatingData.js";
+import { GROUPS, GUESTS as INITIAL_GUESTS, INITIAL_RULES, makeTables, initials, autoAssign } from "./seatingData.js";
 
 function useIsMobile(query = "(max-width: 760px)") {
   const get = () => typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : false;
@@ -26,6 +26,8 @@ function useIsMobile(query = "(max-width: 760px)") {
 
 export default function SeatingDemoPage() {
   const [tables, setTables] = useState(() => makeTables(6));
+  const [guests, setGuests] = useState(INITIAL_GUESTS);
+  const byId = useMemo(() => Object.fromEntries(guests.map((g) => [g.id, g])), [guests]);
   const [seats, setSeats] = useState({});
   const [rules, setRules] = useState(INITIAL_RULES);
   const [selected, setSelected] = useState(null);
@@ -44,17 +46,20 @@ export default function SeatingDemoPage() {
   const [sizeOpen, setSizeOpen] = useState(false);
   const [roomW, setRoomW] = useState(18);
   const [roomH, setRoomH] = useState(14);
+  const [tablePos, setTablePos] = useState({});
+  const [guestCard, setGuestCard] = useState(null);   // id del invitado cuya ficha está abierta
+  const [addForm, setAddForm] = useState(null);       // {name, group, status, table}
   const openSheet = (tid) => { setSheetTable(tid); setSheetPick([]); setSheetQuery(""); setSheetGroup("all"); track("seating_demo_sheet_opened"); };
   const closeSheet = () => { setSheetTable(null); setSheetPick([]); };
 
   useEffect(() => {
-    if (!sheetTable && !rulesOpen && !sizeOpen) return;
+    if (!sheetTable && !rulesOpen && !sizeOpen && !guestCard && !addForm) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") { setSheetTable(null); setRulesOpen(false); setSizeOpen(false); } };
+    const onKey = (e) => { if (e.key === "Escape") { setSheetTable(null); setRulesOpen(false); setSizeOpen(false); setGuestCard(null); setAddForm(null); } };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-  }, [sheetTable, rulesOpen, sizeOpen]);
+  }, [sheetTable, rulesOpen, sizeOpen, guestCard, addForm]);
   const djTableId = tables[tables.length - 1].id;
 
   useEffect(() => {
@@ -86,10 +91,10 @@ export default function SeatingDemoPage() {
 
   const seatedCount = Object.keys(seats).length;
   useEffect(() => {
-    if (isMobile && seatedCount === GUESTS.length && !alerts.length) say("¡Listo! Los 40 tienen lugar y se respetan todas las reglas.", "ok", 3800);
-  }, [seatedCount === GUESTS.length && !alerts.length]);
+    if (isMobile && seatedCount === guests.length && !alerts.length) say(`¡Listo! Los ${guests.length} tienen lugar y se respetan todas las reglas.`, "ok", 3800);
+  }, [seatedCount === guests.length && !alerts.length]);
   const capacityTotal = tables.reduce((s, t) => s + t.capacity, 0);
-  const visibleGuests = GUESTS.filter((g) =>
+  const visibleGuests = guests.filter((g) =>
     (groupFilter === "all" || g.group === groupFilter) &&
     (!onlyUnseated || !seats[g.id]) &&
     (!query || g.name.toLowerCase().includes(query.toLowerCase())));
@@ -109,7 +114,7 @@ export default function SeatingDemoPage() {
   const unseat = (gid) => setSeats((s) => { const n = { ...s }; delete n[gid]; return n; });
 
   const runAuto = () => {
-    setSeats(autoAssign(tables, rules, djTableId));
+    setSeats(autoAssign(guests, tables, rules, djTableId));
     setSelected(null); setOpenTable(null);
     track("seating_demo_auto");
   };
@@ -120,7 +125,7 @@ export default function SeatingDemoPage() {
     track("seating_demo_add_table");
   };
 
-  const reset = () => { setRoomW(18); setRoomH(14); setTables(makeTables(6)); setSeats({}); setRules(INITIAL_RULES); setSelected(null); setOpenTable(null); track("seating_demo_reset"); };
+  const reset = () => { setRoomW(18); setRoomH(14); setTablePos({}); setGuests(INITIAL_GUESTS); setTables(makeTables(6)); setSeats({}); setRules(INITIAL_RULES); setSelected(null); setOpenTable(null); track("seating_demo_reset"); };
 
   const addRule = () => {
     const { a, b } = ruleForm || {};
@@ -142,11 +147,112 @@ export default function SeatingDemoPage() {
     ? flash
     : alerts.length
       ? { tone: "warn", text: alerts[0].text }
-      : seatedCount === GUESTS.length
-        ? { tone: "ok", text: "¡Listo! Los 40 invitados tienen lugar y se respetan todas las reglas." }
+      : seatedCount === guests.length
+        ? { tone: "ok", text: `¡Listo! Los ${guests.length} invitados tienen lugar y se respetan todas las reglas.` }
         : selected
           ? { tone: "info", text: `Tocá la mesa donde querés sentar a ${byId[selected].name}.` }
           : { tone: "info", text: "Tocá un invitado de la lista y después una mesa, o probá el orden automático." };
+
+  const moveGuest = (gid, tid) => {
+    const t = tables.find((x) => x.id === tid);
+    const others = (tableGuests[tid] || []).filter((g) => g.id !== gid).length;
+    if (!t) return;
+    if (others >= t.capacity) { say(`La mesa ${tid} ya está completa (${t.capacity}/${t.capacity}).`); return; }
+    setSeats((s) => ({ ...s, [gid]: tid }));
+    track("seating_demo_guest_moved");
+  };
+  const moveTable = (tid, p) => { setTablePos((tp) => ({ ...tp, [tid]: p })); track("seating_demo_table_moved"); };
+  const openGuest = (gid) => { setGuestCard(gid); track("seating_demo_guest_card"); };
+  const canvasProps = { tablePos, onMoveTable: moveTable, onGuestClick: openGuest, onMoveGuest: moveGuest };
+
+  const saveNewGuest = () => {
+    const name = (addForm?.name || "").trim();
+    if (!name) return say("Escribí el nombre del invitado.", "info");
+    const id = `n${Date.now()}`;
+    setGuests((gs) => [...gs, { id, name, group: addForm.group, status: addForm.status, quiet: false }]);
+    if (addForm.table) {
+      const t = tables.find((x) => x.id === addForm.table);
+      if (t && (tableGuests[t.id] || []).length < t.capacity) setSeats((s) => ({ ...s, [id]: t.id }));
+    }
+    track("seating_demo_guest_added", { seated: !!addForm.table });
+    setAddForm(null);
+    say(`${name} se sumó a tu lista${addForm.table ? ` y quedó en la Mesa ${addForm.table}` : ""}.`, "ok", 2600);
+  };
+  const openAdd = (table = null) => { setSheetTable(null); setAddForm({ name: "", group: "amigos", status: "ok", table }); track("seating_demo_add_guest_opened"); };
+
+  const cardG = guestCard ? byId[guestCard] : null;
+  const guestSheet = cardG && (
+    <div className="sdp-sheet-wrap" onClick={() => setGuestCard(null)}>
+      <div className="sdp-sheet guest-card" role="dialog" aria-label={`Ficha de ${cardG.name}`} onClick={(e) => e.stopPropagation()}>
+        <div className="sdp-sheet-handle" />
+        <div className="guest-card-head" style={{ "--g": GROUPS[cardG.group].color }}>
+          <i>{initials(cardG.name)}</i>
+          <div><b>{cardG.name}{cardG.quiet ? " 🤫" : ""}</b><small>{GROUPS[cardG.group].label}{seats[cardG.id] ? ` · Mesa ${seats[cardG.id]}` : " · Sin mesa"}</small></div>
+          <button type="button" onClick={() => setGuestCard(null)} aria-label="Cerrar">×</button>
+        </div>
+        <div className="guest-card-status">
+          {[["ok", "Confirmado"], ["pending", "Pendiente"]].map(([k, l]) => (
+            <button key={k} type="button" className={cardG.status === k ? `is-on is-${k}` : ""} onClick={() => setGuests((gs) => gs.map((g) => g.id === cardG.id ? { ...g, status: k } : g))}>{l}</button>
+          ))}
+        </div>
+        {(() => {
+          const ruleMates = rules.filter(([a, b]) => a === cardG.id || b === cardG.id).map(([a, b]) => byId[a === cardG.id ? b : a]?.name).filter(Boolean);
+          return (ruleMates.length > 0 || cardG.quiet) && (
+            <p className="guest-card-note">⚠️ {ruleMates.length ? `No se sienta con ${ruleMates.join(", ")}.` : ""}{cardG.quiet ? " Pidió estar lejos del DJ." : ""}</p>
+          );
+        })()}
+        <span className="guest-card-label">Mover a otra mesa · deslizá →</span>
+        <div className="guest-card-tables">
+          {tables.map((t) => {
+            const list = tableGuests[t.id] || [];
+            const here = seats[cardG.id] === t.id;
+            const full = !here && list.length >= t.capacity;
+            const ids = list.map((g) => g.id);
+            const clash = rules.some(([a, b]) => (a === cardG.id && ids.includes(b)) || (b === cardG.id && ids.includes(a))) || (cardG.quiet && t.id === djTableId);
+            return (
+              <button key={t.id} type="button" disabled={full || here} className={`${here ? "is-here" : ""}${clash ? " is-clash" : ""}`}
+                onClick={() => { moveGuest(cardG.id, t.id); }}>
+                <span className="guest-card-mini">{Array.from({ length: t.capacity }).map((_, i) => <em key={i} className={i < list.length ? "on" : ""} style={{ transform: `rotate(${(i / t.capacity) * 360}deg) translateY(-19px)` }} />)}<b>{t.id}</b></span>
+                <strong>Mesa {t.id}</strong>
+                <small>{here ? "Está acá" : full ? "Completa" : `${list.length}/${t.capacity}`}{clash && !here ? " · ⚠️" : ""}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="guest-card-actions">
+          {seats[cardG.id] && <button type="button" onClick={() => { unseat(cardG.id); }}>Quitar de la mesa</button>}
+          <button type="button" className="is-danger" onClick={() => { const id = cardG.id; setGuestCard(null); unseat(id); setGuests((gs) => gs.filter((g) => g.id !== id)); setRules((r) => r.filter(([a, b]) => a !== id && b !== id)); }}>Eliminar invitado</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const addSheet = addForm && (
+    <div className="sdp-sheet-wrap" onClick={() => setAddForm(null)}>
+      <div className="sdp-sheet" role="dialog" aria-label="Sumar invitado" onClick={(e) => e.stopPropagation()}>
+        <div className="sdp-sheet-handle" />
+        <div className="sdp-sheet-head">
+          <div><b>➕ Sumar invitado</b><small>{guests.length} invitados en la lista</small></div>
+          <button type="button" onClick={() => setAddForm(null)} aria-label="Cerrar">×</button>
+        </div>
+        <input className="sdp-search" autoFocus placeholder="Nombre y apellido" value={addForm.name} onChange={(e) => setAddForm({ ...addForm, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && saveNewGuest()} />
+        <span className="guest-card-label">Grupo</span>
+        <div className="sdp-sheet-groups">
+          {Object.entries(GROUPS).map(([k, g]) => <button key={k} type="button" className={addForm.group === k ? "is-on" : ""} style={{ "--g": g.color }} onClick={() => setAddForm({ ...addForm, group: k })}>{g.label}</button>)}
+        </div>
+        <span className="guest-card-label">Estado</span>
+        <div className="guest-card-status">
+          {[["ok", "Confirmado"], ["pending", "Pendiente"]].map(([k, l]) => <button key={k} type="button" className={addForm.status === k ? `is-on is-${k}` : ""} onClick={() => setAddForm({ ...addForm, status: k })}>{l}</button>)}
+        </div>
+        <span className="guest-card-label">Sentar en</span>
+        <div className="sdp-sheet-groups">
+          <button type="button" className={!addForm.table ? "is-on" : ""} style={{ "--g": "#1A1A14" }} onClick={() => setAddForm({ ...addForm, table: null })}>Sin mesa</button>
+          {tables.map((t) => { const n = (tableGuests[t.id] || []).length; return <button key={t.id} type="button" disabled={n >= t.capacity} className={addForm.table === t.id ? "is-on" : ""} style={{ "--g": "#4A5E3A" }} onClick={() => setAddForm({ ...addForm, table: t.id })}>Mesa {t.id} · {n}/{t.capacity}</button>; })}
+        </div>
+        <button type="button" className="sdp-sheet-cta" onClick={saveNewGuest}>Agregar a la lista</button>
+      </div>
+    </div>
+  );
 
   const LockedStrip = () => (
     <button type="button" className="salon-lock" onClick={() => { setSizeOpen(true); track("seating_demo_locked_strip"); }}>
@@ -166,16 +272,16 @@ export default function SeatingDemoPage() {
         </div>
         <div className="salon-size-presets">
           {[["Íntimo", 12, 10], ["Mediano", 18, 14], ["Grande", 26, 20]].map(([l, w, h]) => (
-            <button key={l} type="button" className={roomW === w && roomH === h ? "is-on" : ""} onClick={() => { setRoomW(w); setRoomH(h); track("seating_demo_size_preset", { preset: l }); }}>{l}<small>{w} × {h} m</small></button>
+            <button key={l} type="button" className={roomW === w && roomH === h ? "is-on" : ""} onClick={() => { setRoomW(w); setRoomH(h); setTablePos({}); track("seating_demo_size_preset", { preset: l }); }}>{l}<small>{w} × {h} m</small></button>
           ))}
         </div>
         {[["Ancho", roomW, setRoomW], ["Largo", roomH, setRoomH]].map(([l, v, set]) => (
           <div key={l} className="salon-size-row">
             <span>{l}</span>
             <div className="salon-stepper">
-              <button type="button" onClick={() => set(Math.max(10, v - 1))} aria-label={`Menos ${l}`}>−</button>
+              <button type="button" onClick={() => { set(Math.max(10, v - 1)); setTablePos({}); }} aria-label={`Menos ${l}`}>−</button>
               <b>{v} m</b>
-              <button type="button" onClick={() => set(Math.min(40, v + 1))} aria-label={`Más ${l}`}>+</button>
+              <button type="button" onClick={() => { set(Math.min(40, v + 1)); setTablePos({}); }} aria-label={`Más ${l}`}>+</button>
             </div>
           </div>
         ))}
@@ -197,7 +303,7 @@ export default function SeatingDemoPage() {
     const sheetT = sheetTable ? tables.find((t) => t.id === sheetTable) : null;
     const sheetList = sheetT ? tableGuests[sheetT.id] : [];
     const freeSeats = sheetT ? sheetT.capacity - sheetList.length : 0;
-    const sheetCandidates = GUESTS.filter((g) => !seats[g.id] &&
+    const sheetCandidates = guests.filter((g) => !seats[g.id] &&
       (sheetGroup === "all" || g.group === sheetGroup) &&
       (!sheetQuery || g.name.toLowerCase().includes(sheetQuery.toLowerCase())));
     const conflictWith = (gid) => {
@@ -231,22 +337,23 @@ export default function SeatingDemoPage() {
 
         <div className="sdp-m-bar">
           <div className="sdp-m-count">
-            <span><b>{seatedCount}</b>/{GUESTS.length} sentados</span>
-            <div className="sdp-progress"><i style={{ width: `${(seatedCount / GUESTS.length) * 100}%` }} /></div>
+            <span><b>{seatedCount}</b>/{guests.length} sentados</span>
+            <div className="sdp-progress"><i style={{ width: `${(seatedCount / guests.length) * 100}%` }} /></div>
           </div>
           <button type="button" className="sdp-m-auto" onClick={runAuto}>✨ Ordenar</button>
         </div>
 
         <main className="sdp-m-main">
-          <p className="sdp-m-hint">👆 <b>Tocá una mesa</b> para sentar invitados.</p>
+          <p className="sdp-m-hint">👆 <b>Tocá una mesa</b> para sentar invitados · <b>arrastrala</b> para moverla.</p>
           <div className="sdp-m-tools">
-            <button type="button" onClick={() => { setRulesOpen(true); track("seating_demo_rules_opened"); }}>⚠️ Reglas <b>{rules.length}</b></button>
+            <button type="button" className="is-strong" onClick={() => openAdd()}>➕ Invitado</button>
             <button type="button" onClick={addTable}>+ Mesa</button>
-            <button type="button" onClick={reset}>↺ Reiniciar</button>
+            <button type="button" onClick={() => { setRulesOpen(true); track("seating_demo_rules_opened"); }}>⚠️ <b>{rules.length}</b></button>
+            <button type="button" onClick={reset} aria-label="Reiniciar">↺</button>
           </div>
 
           <section className="sdp-m-room">
-            <SalonCanvas compact roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables}
+            <SalonCanvas compact {...canvasProps} roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables}
               onTableClick={openSheet} onOpenSize={() => { setSizeOpen(true); track("seating_demo_size_opened"); }} />
             <LockedStrip />
             <div className="sdp-legend">
@@ -268,7 +375,7 @@ export default function SeatingDemoPage() {
           </section>
         </main>
 
-        {toast && !sheetTable && !rulesOpen && !sizeOpen && (
+        {toast && !sheetTable && !rulesOpen && !sizeOpen && !guestCard && !addForm && (
           <div className={`sdp-m-toast is-${toast.tone}`} role="status">
             <span>{toast.tone === "warn" ? "⚠️ " : toast.tone === "ok" ? "🎉 " : "👉 "}{toast.text}</span>
             {toast.table && <button type="button" onClick={() => openSheet(toast.table)}>Ver</button>}
@@ -291,20 +398,23 @@ export default function SeatingDemoPage() {
               {sheetList.length > 0 && (
                 <div className="sdp-sheet-seated">
                   {sheetList.map((g) => (
-                    <span key={g.id} style={{ "--g": GROUPS[g.group].color }}>{g.name}<button type="button" onClick={() => unseat(g.id)} aria-label={`Quitar a ${g.name}`}>×</button></span>
+                    <span key={g.id} style={{ "--g": GROUPS[g.group].color }}><button type="button" className="sdp-chip-name" onClick={() => { setSheetTable(null); openGuest(g.id); }}>{g.name}</button><button type="button" onClick={() => unseat(g.id)} aria-label={`Quitar a ${g.name}`}>×</button></span>
                   ))}
                 </div>
               )}
 
               {freeSeats > 0 ? (<>
-                <input className="sdp-search" type="search" placeholder="Buscar invitado…" value={sheetQuery} onChange={(e) => setSheetQuery(e.target.value)} />
+                <div className="sdp-sheet-searchrow">
+                  <input className="sdp-search" type="search" placeholder="Buscar invitado…" value={sheetQuery} onChange={(e) => setSheetQuery(e.target.value)} />
+                  <button type="button" onClick={() => openAdd(sheetT.id)}>➕ Nuevo</button>
+                </div>
                 <div className="sdp-sheet-groups">
                   {[["all", "Todos", "#1A1A14"], ...Object.entries(GROUPS).map(([k, g]) => [k, g.label.replace("Familia de la ", "Fam. ").replace("Familia del ", "Fam. "), g.color])].map(([k, label, color]) => (
                     <button key={k} type="button" className={sheetGroup === k ? "is-on" : ""} style={{ "--g": color }} onClick={() => setSheetGroup(k)}>{label}</button>
                   ))}
                 </div>
                 <div className="sdp-sheet-list">
-                  {sheetCandidates.length === 0 && <p className="sdp-empty">{GUESTS.length === seatedCount ? "Todos tienen mesa ✓" : "No hay invitados sin mesa con ese filtro."}</p>}
+                  {sheetCandidates.length === 0 && <p className="sdp-empty">{guests.length === seatedCount ? "Todos tienen mesa ✓" : "No hay invitados sin mesa con ese filtro."}</p>}
                   {sheetCandidates.map((g) => {
                     const on = sheetPick.includes(g.id);
                     const warn = conflictWith(g.id);
@@ -332,6 +442,8 @@ export default function SeatingDemoPage() {
         )}
 
         {sizeSheet}
+        {guestSheet}
+        {addSheet}
         {rulesOpen && (
           <div className="sdp-sheet-wrap" onClick={() => setRulesOpen(false)}>
             <div className="sdp-sheet" role="dialog" aria-label="Reglas de conflicto" onClick={(e) => e.stopPropagation()}>
@@ -352,12 +464,12 @@ export default function SeatingDemoPage() {
                 <p>Agregar regla nueva</p>
                 <select value={ruleForm?.a || ""} onChange={(e) => setRuleForm({ ...(ruleForm || {}), a: e.target.value })} aria-label="Invitado A">
                   <option value="">Elegir invitado…</option>
-                  {GUESTS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                  {guests.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                 </select>
                 <span className="sdp-rule-x">no se sienta con</span>
                 <select value={ruleForm?.b || ""} onChange={(e) => setRuleForm({ ...(ruleForm || {}), b: e.target.value })} aria-label="Invitado B">
                   <option value="">Elegir invitado…</option>
-                  {GUESTS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                  {guests.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                 </select>
                 <button type="button" className="sdp-btn is-primary" onClick={addRule}>Agregar regla</button>
               </div>
@@ -388,10 +500,10 @@ export default function SeatingDemoPage() {
 
         <section className="sdp-card sdp-stats">
           <div className="sdp-stats-row">
-            <div><strong>{seatedCount} de {GUESTS.length}</strong><small>invitados sentados</small></div>
-            <div className="sdp-stats-meta">{Math.round((seatedCount / GUESTS.length) * 100)}% · {tables.length} mesas · {capacityTotal} lugares</div>
+            <div><strong>{seatedCount} de {guests.length}</strong><small>invitados sentados</small></div>
+            <div className="sdp-stats-meta">{Math.round((seatedCount / guests.length) * 100)}% · {tables.length} mesas · {capacityTotal} lugares</div>
           </div>
-          <div className="sdp-progress"><i style={{ width: `${(seatedCount / GUESTS.length) * 100}%` }} /></div>
+          <div className="sdp-progress"><i style={{ width: `${(seatedCount / guests.length) * 100}%` }} /></div>
           <div className="sdp-actions">
             <button type="button" className="sdp-btn is-primary" onClick={runAuto}>✨ Ordenar automáticamente</button>
             <button type="button" className="sdp-btn" onClick={addTable}>+ Agregar mesa</button>
@@ -411,12 +523,12 @@ export default function SeatingDemoPage() {
                   <p>Estas dos personas no pueden sentarse en la misma mesa.</p>
                   <select value={ruleForm.a} onChange={(e) => setRuleForm({ ...ruleForm, a: e.target.value })} aria-label="Invitado A">
                     <option value="">Elegir invitado…</option>
-                    {GUESTS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                    {guests.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                   </select>
                   <span className="sdp-rule-x">no se sienta con</span>
                   <select value={ruleForm.b} onChange={(e) => setRuleForm({ ...ruleForm, b: e.target.value })} aria-label="Invitado B">
                     <option value="">Elegir invitado…</option>
-                    {GUESTS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                    {guests.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                   </select>
                   <button type="button" className="sdp-btn is-primary" onClick={addRule}>Agregar regla</button>
                 </div>
@@ -434,8 +546,8 @@ export default function SeatingDemoPage() {
 
             <section className="sdp-card sdp-guests">
               <div className="sdp-card-head">
-                <h2>Invitados</h2>
-                <span className="sdp-pill">{GUESTS.length - seatedCount} sin mesa</span>
+                <h2>Invitados <span className="sdp-pill">{guests.length - seatedCount} sin mesa</span></h2>
+                <button type="button" className="sdp-link" onClick={() => openAdd()}>➕ Sumar</button>
               </div>
               <input className="sdp-search" type="search" placeholder="Buscar…" value={query} onChange={(e) => setQuery(e.target.value)} />
               <div className="sdp-filters">
@@ -446,7 +558,7 @@ export default function SeatingDemoPage() {
                 <label><input type="checkbox" checked={onlyUnseated} onChange={(e) => setOnlyUnseated(e.target.checked)} /> Solo sin mesa</label>
               </div>
               <div className="sdp-guest-list">
-                {visibleGuests.length === 0 && <p className="sdp-empty">{onlyUnseated && seatedCount === GUESTS.length ? "Todos tienen mesa ✓" : "No hay invitados con ese filtro."}</p>}
+                {visibleGuests.length === 0 && <p className="sdp-empty">{onlyUnseated && seatedCount === guests.length ? "Todos tienen mesa ✓" : "No hay invitados con ese filtro."}</p>}
                 {visibleGuests.map((g) => (
                   <button
                     key={g.id}
@@ -469,7 +581,7 @@ export default function SeatingDemoPage() {
           </div>
 
           <section className={`sdp-card sdp-room${selected ? " is-picking" : ""}`}>
-            <SalonCanvas roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables} picking={!!selected}
+            <SalonCanvas {...canvasProps} roomW={roomW} roomH={roomH} tables={tables} tableGuests={tableGuests} djTableId={djTableId} alertTables={alertTables} picking={!!selected}
               onTableClick={(tid) => clickTable(tid)} onTableDrop={(tid, gid) => gid && clickTable(tid, gid)} onOpenSize={() => { setSizeOpen(true); track("seating_demo_size_opened"); }} />
             {openTable && (
               <div className="sdp-pop is-inline">
@@ -510,6 +622,8 @@ export default function SeatingDemoPage() {
         </div>
       </footer>
       {sizeSheet}
+      {guestSheet}
+      {addSheet}
     </div>
   );
 }
