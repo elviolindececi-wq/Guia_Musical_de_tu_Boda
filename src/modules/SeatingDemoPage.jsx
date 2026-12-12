@@ -153,13 +153,18 @@ export default function SeatingDemoPage() {
           ? { tone: "info", text: `Tocá la mesa donde querés sentar a ${byId[selected].name}.` }
           : { tone: "info", text: "Tocá un invitado de la lista y después una mesa, o probá el orden automático." };
 
+  const companionsOf = (gid) => guests.filter((g) => g.plusOf === gid);
   const moveGuest = (gid, tid) => {
     const t = tables.find((x) => x.id === tid);
-    const others = (tableGuests[tid] || []).filter((g) => g.id !== gid).length;
     if (!t) return;
-    if (others >= t.capacity) { say(`La mesa ${tid} ya está completa (${t.capacity}/${t.capacity}).`); return; }
-    setSeats((s) => ({ ...s, [gid]: tid }));
-    track("seating_demo_guest_moved");
+    const party = [gid, ...companionsOf(gid).map((c) => c.id)];
+    const others = (tableGuests[tid] || []).filter((g) => !party.includes(g.id)).length;
+    const free = t.capacity - others;
+    if (free <= 0) { say(`La mesa ${tid} ya está completa (${t.capacity}/${t.capacity}).`); return; }
+    const moving = party.slice(0, free);
+    setSeats((s) => { const n = { ...s }; moving.forEach((id) => { n[id] = tid; }); return n; });
+    if (moving.length < party.length) say(`En la Mesa ${tid} solo había lugar para ${moving.length} de ${party.length}. El resto quedó donde estaba.`, "info", 3200);
+    track("seating_demo_guest_moved", { party: party.length });
   };
   const moveTable = (tid, p) => { setTablePos((tp) => ({ ...tp, [tid]: p })); track("seating_demo_table_moved"); };
   const openGuest = (gid) => { setGuestCard(gid); track("seating_demo_guest_card"); };
@@ -169,16 +174,20 @@ export default function SeatingDemoPage() {
     const name = (addForm?.name || "").trim();
     if (!name) return say("Escribí el nombre del invitado.", "info");
     const id = `n${Date.now()}`;
-    setGuests((gs) => [...gs, { id, name, group: addForm.group, status: addForm.status, quiet: false }]);
+    const plus = addForm.plus || 0;
+    const party = [{ id, name, group: addForm.group, status: addForm.status, quiet: false }];
+    for (let i = 1; i <= plus; i++) party.push({ id: `${id}p${i}`, name: `${name} +${i}`, group: addForm.group, status: addForm.status, quiet: false, plusOf: id });
+    setGuests((gs) => [...gs, ...party]);
     if (addForm.table) {
       const t = tables.find((x) => x.id === addForm.table);
-      if (t && (tableGuests[t.id] || []).length < t.capacity) setSeats((s) => ({ ...s, [id]: t.id }));
+      if (t && t.capacity - (tableGuests[t.id] || []).length >= party.length) setSeats((s) => { const n = { ...s }; party.forEach((g) => { n[g.id] = t.id; }); return n; });
     }
-    track("seating_demo_guest_added", { seated: !!addForm.table });
+    track("seating_demo_guest_added", { seated: !!addForm.table, plus });
     setAddForm(null);
-    say(`${name} se sumó a tu lista${addForm.table ? ` y quedó en la Mesa ${addForm.table}` : ""}.`, "ok", 2600);
+    say(`${name}${plus ? ` y ${plus === 1 ? "su acompañante" : `sus ${plus} acompañantes`}` : ""} ${plus ? "se sumaron" : "se sumó"} a tu lista${addForm.table ? ` en la Mesa ${addForm.table}` : ""}.`, "ok", 2800);
   };
-  const openAdd = (table = null) => { setSheetTable(null); setAddForm({ name: "", group: "amigos", status: "ok", table }); track("seating_demo_add_guest_opened"); };
+  const freeOf = (tid) => { const t = tables.find((x) => x.id === tid); return t ? t.capacity - (tableGuests[tid] || []).length : 0; };
+  const openAdd = (table = null) => { setSheetTable(null); setAddForm({ name: "", group: "amigos", status: "ok", table, plus: 0 }); track("seating_demo_add_guest_opened"); };
 
   const cardG = guestCard ? byId[guestCard] : null;
   const guestSheet = cardG && (
@@ -190,9 +199,11 @@ export default function SeatingDemoPage() {
           <div><b>{cardG.name}{cardG.quiet ? " 🤫" : ""}</b><small>{GROUPS[cardG.group].label}{seats[cardG.id] ? ` · Mesa ${seats[cardG.id]}` : " · Sin mesa"}</small></div>
           <button type="button" onClick={() => setGuestCard(null)} aria-label="Cerrar">×</button>
         </div>
+        {cardG.plusOf && byId[cardG.plusOf] && <p className="plus-note">👥 Acompañante de <b>{byId[cardG.plusOf].name}</b></p>}
+        {companionsOf(cardG.id).length > 0 && <p className="plus-note">👥 Va con {companionsOf(cardG.id).length === 1 ? "1 acompañante" : `${companionsOf(cardG.id).length} acompañantes`}: se mueven juntos de mesa.</p>}
         <div className="guest-card-status">
           {[["ok", "Confirmado"], ["pending", "Pendiente"]].map(([k, l]) => (
-            <button key={k} type="button" className={cardG.status === k ? `is-on is-${k}` : ""} onClick={() => setGuests((gs) => gs.map((g) => g.id === cardG.id ? { ...g, status: k } : g))}>{l}</button>
+            <button key={k} type="button" className={cardG.status === k ? `is-on is-${k}` : ""} onClick={() => setGuests((gs) => gs.map((g) => (g.id === cardG.id || g.plusOf === cardG.id) ? { ...g, status: k } : g))}>{l}</button>
           ))}
         </div>
         {(() => {
@@ -220,8 +231,8 @@ export default function SeatingDemoPage() {
           })}
         </div>
         <div className="guest-card-actions">
-          {seats[cardG.id] && <button type="button" onClick={() => { unseat(cardG.id); }}>Quitar de la mesa</button>}
-          <button type="button" className="is-danger" onClick={() => { const id = cardG.id; setGuestCard(null); unseat(id); setGuests((gs) => gs.filter((g) => g.id !== id)); setRules((r) => r.filter(([a, b]) => a !== id && b !== id)); }}>Eliminar invitado</button>
+          {seats[cardG.id] && <button type="button" onClick={() => { const party = [cardG.id, ...companionsOf(cardG.id).map((c) => c.id)]; setSeats((st) => { const n = { ...st }; party.forEach((x) => delete n[x]); return n; }); }}>Quitar de la mesa</button>}
+          <button type="button" className="is-danger" onClick={() => { const id = cardG.id; const party = [id, ...companionsOf(id).map((c) => c.id)]; setGuestCard(null); setSeats((s) => { const n = { ...s }; party.forEach((x) => delete n[x]); return n; }); setGuests((gs) => gs.filter((g) => !party.includes(g.id))); setRules((r) => r.filter(([a, b]) => !party.includes(a) && !party.includes(b))); }}>{companionsOf(cardG.id).length ? "Eliminar con acompañantes" : "Eliminar invitado"}</button>
         </div>
       </div>
     </div>
@@ -244,12 +255,24 @@ export default function SeatingDemoPage() {
         <div className="guest-card-status">
           {[["ok", "Confirmado"], ["pending", "Pendiente"]].map(([k, l]) => <button key={k} type="button" className={addForm.status === k ? `is-on is-${k}` : ""} onClick={() => setAddForm({ ...addForm, status: k })}>{l}</button>)}
         </div>
+        <span className="guest-card-label">¿Va acompañado/a?</span>
+        <div className="plus-row">
+          <div className="plus-options">
+            {[0, 1, 2, 3].map((n) => <button key={n} type="button" className={(addForm.plus || 0) === n ? "is-on" : ""} onClick={() => setAddForm({ ...addForm, plus: n, table: addForm.table && freeOf(addForm.table) < n + 1 ? null : addForm.table })}>{n === 0 ? "Solo/a" : `+${n}`}</button>)}
+          </div>
+          <div className="salon-stepper">
+            <button type="button" onClick={() => setAddForm({ ...addForm, plus: Math.max(0, (addForm.plus || 0) - 1) })} aria-label="Menos acompañantes">−</button>
+            <b>{(addForm.plus || 0) + 1} {(addForm.plus || 0) ? "personas" : "persona"}</b>
+            <button type="button" onClick={() => { const n = Math.min(8, (addForm.plus || 0) + 1); setAddForm({ ...addForm, plus: n, table: addForm.table && freeOf(addForm.table) < n + 1 ? null : addForm.table }); }} aria-label="Más acompañantes">+</button>
+          </div>
+        </div>
+        {(addForm.plus || 0) > 0 && <p className="plus-note">Se agregan como "{(addForm.name || "Nombre").trim() || "Nombre"} +1"{addForm.plus > 1 ? `, +2…` : ""} y se mueven juntos de mesa.</p>}
         <span className="guest-card-label">Sentar en</span>
         <div className="sdp-sheet-groups">
           <button type="button" className={!addForm.table ? "is-on" : ""} style={{ "--g": "#1A1A14" }} onClick={() => setAddForm({ ...addForm, table: null })}>Sin mesa</button>
-          {tables.map((t) => { const n = (tableGuests[t.id] || []).length; return <button key={t.id} type="button" disabled={n >= t.capacity} className={addForm.table === t.id ? "is-on" : ""} style={{ "--g": "#4A5E3A" }} onClick={() => setAddForm({ ...addForm, table: t.id })}>Mesa {t.id} · {n}/{t.capacity}</button>; })}
+          {tables.map((t) => { const n = (tableGuests[t.id] || []).length; return <button key={t.id} type="button" disabled={t.capacity - n < (addForm.plus || 0) + 1} className={addForm.table === t.id ? "is-on" : ""} style={{ "--g": "#4A5E3A" }} onClick={() => setAddForm({ ...addForm, table: t.id })}>Mesa {t.id} · {n}/{t.capacity}</button>; })}
         </div>
-        <button type="button" className="sdp-sheet-cta" onClick={saveNewGuest}>Agregar a la lista</button>
+        <button type="button" className="sdp-sheet-cta" onClick={saveNewGuest}>{(addForm.plus || 0) ? `Agregar ${(addForm.plus || 0) + 1} personas` : "Agregar a la lista"}</button>
       </div>
     </div>
   );

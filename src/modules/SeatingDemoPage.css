@@ -251,3 +251,9 @@
 .sdp-sheet-groups button:disabled{opacity:.4}
 .sdp-m-tools button.is-strong{background:var(--green);border-color:var(--green);color:#F5EFE0;flex:1.6}
 .sdp-m-tools button:last-child{flex:0 0 44px}
+.plus-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.plus-options{display:flex;gap:6px}
+.plus-options button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-weight:700;font-size:.8rem;color:rgba(26,26,20,.7);cursor:pointer}
+.plus-options button.is-on{background:var(--green);border-color:var(--green);color:#F5EFE0}
+.plus-note{margin:0;font-size:.8rem;color:rgba(26,26,20,.65);background:#F7F1E6;border-radius:10px;padding:7px 10px}
+.plus-row .salon-stepper button{width:34px;height:34px}

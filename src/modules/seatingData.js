@@ -25,7 +25,7 @@ const idOf = (name) => GUESTS.find((g) => g.name === name).id;
 export const INITIAL_RULES = [[idOf("Tío Carlos"), idOf("Tía Marta")], [idOf("Primo Leo"), idOf("Primo Facu")]];
 export const makeTables = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, capacity: i < 2 ? 10 : 8 }));
 const shortName = (name) => name.replace(/^(Abuela|Abuelo|Tía|Tío|Prima|Primo|Padrino|Madrina|Nonna|Mamá de)\s+/, "");
-export const initials = (name) => shortName(name).slice(0, 2);
+export const initials = (name) => { const m = /\s\+(\d+)$/.exec(name); return m ? `+${m[1]}` : shortName(name).slice(0, 2); };
 
 export function autoAssign(guests, tables, rules, djTableId) {
   const byIdL = Object.fromEntries(guests.map((g) => [g.id, g]));
