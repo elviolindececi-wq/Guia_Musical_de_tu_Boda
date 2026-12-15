@@ -5595,3 +5595,28 @@ button.landing-v9-tool:active{
 .landing-v11-xmas-was{
   display:block;margin-top:2px;color:#E8D29B;font-family:'Lora',serif;font-size:.72rem;font-style:normal;
 }
+
+/* ── Hero v14: un solo CTA protagonista + confianza y transferencia arriba ── */
+.landing-v11-hero-buy{display:grid;gap:10px;max-width:520px;margin-top:4px}
+.landing-v11-hero-cta{flex-direction:column;gap:3px;width:100%;min-height:64px;padding:13px 22px;font-size:1rem;line-height:1.2}
+.landing-v11-hero-cta>small{font-size:.7rem;font-weight:600;letter-spacing:.01em;color:rgba(255,249,236,.82)}
+.landing-v11-hero-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin:0;color:#3F5131;font-family:'Lora',serif;font-size:.8rem;font-weight:700;line-height:1.35}
+.landing-v11-hero-trust-dot{color:rgba(74,94,58,.45)}
+.landing-v11-hero-nocard{display:block;padding:10px 14px;border:1px solid rgba(74,94,58,.22);border-radius:14px;background:rgba(74,94,58,.06);color:rgba(26,26,20,.72);font-family:'Lora',serif;font-size:.8rem;line-height:1.4;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.landing-v11-hero-nocard b{color:#3F5131;text-decoration:underline;text-underline-offset:3px}
+.landing-v11-checkout-note{margin:0;color:rgba(26,26,20,.55);font-family:'Lora',serif;font-size:.7rem;line-height:1.45;text-align:center}
+.landing-v11-hero-howto{justify-self:center;padding:4px 8px;border:0;background:none;color:rgba(74,94,58,.78);font-family:'Lora',serif;font-size:.76rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  .landing-v11-hero{gap:14px;padding-top:16px}
+  .landing-v11-hero .landing-v11-kicker{display:none}
+  .landing-v11-hero h1{font-size:clamp(2.3rem,10.6vw,3.3rem);margin-top:4px;margin-bottom:10px}
+  .landing-v11-hero-copy>p{font-size:.84rem;line-height:1.45;margin-bottom:8px}
+  .landing-v11-hero-buy{max-width:none;gap:8px}
+  .landing-v11-hero-cta{min-height:60px}
+  .landing-v11-hero .landing-v11-brand-line{display:none}
+}
+@media(max-width:480px){
+  .landing-v11-hero-trust{flex-direction:column;align-items:center}
+  .landing-v11-hero-trust-dot{display:none}
+  .landing-v11-hero-cta>small{font-size:.64rem;text-wrap:balance}
+}

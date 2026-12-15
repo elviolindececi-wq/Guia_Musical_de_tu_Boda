@@ -1,9 +1,12 @@
 /* eslint-disable */
 // @ts-nocheck
-import { useState, useEffect, useRef, createContext, useContext, lazy, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, createContext, useContext, lazy, Suspense } from "react";
 import { createClient } from "@supabase/supabase-js";
-import PhoneInput, { isValidPhoneNumber, getCountryCallingCode } from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+// Selector de teléfono en carga diferida: no bloquea la landing (solo se usa en el modal de compra).
+const PhoneInput = lazy(() => Promise.all([
+  import("react-phone-number-input"),
+  import("react-phone-number-input/style.css"),
+]).then(([mod]) => mod));
 import "./app.css";
 import LandingSeatingDemo from "./modules/LandingSeatingDemo.jsx";
 import {
@@ -2506,6 +2509,15 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
   const guide = () => { trackProductEvent("free_guide_cta_clicked", {source:"landing"}); onGuide(); };
   const login = (source="landing_header") => { trackProductEvent("existing_buyer_login_clicked", {source}); onLogin(); };
 
+  // Reemplaza el hero estático de index.html (pintado antes del JS) y ejecuta lo que se haya tocado mientras cargaba.
+  useLayoutEffect(()=>{
+    const intent = window.__tboTakeShellIntent?.();
+    window.__tboHideShell?.();
+    if(intent==="buy") buy("landing_hero_shell");
+    else if(intent==="howto") window.setTimeout(()=>tutorial("landing_hero_shell"),0);
+    else if(intent==="login") login("landing_hero_shell");
+  },[]);
+
   useEffect(()=>{
     const update = () => setShowMobileBar(window.scrollY > Math.min(620, window.innerHeight * .76));
     update();
@@ -2602,21 +2614,31 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
 
     <main>
       <section className="responsive-shell landing-v11-hero-wrap" data-ga-section="hero">
-        <div className="landing-v11-hero fu">
+        <div className="landing-v11-hero">
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
             <h1>Tu boda no debería <em>vivir en tu cabeza.</em></h1>
             <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
             <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
-            <div className="landing-v11-actions">
-              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_hero")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
-              <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_hero")}>Ver cómo funciona</button>
-            </div>
-            <div className="landing-v11-proof">
-              <span><strong>Pago único</strong> · sin suscripción</span>
-              <span>Moneda local vía Hotmart</span>
-              <span><strong>Garantía de 7 días</strong></span>
-              <span>Acceso inmediato · App + 9 Excel</span>
+            <div className="landing-v11-hero-buy">
+              <button type="button" className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")}>
+                <span>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</span>
+                {XMAS_PROMO_ACTIVE&&<small>antes USD {PURCHASE_PRICE_FULL_USD} · cupón NAVIDAD2026 aplicado hasta el 31/12</small>}
+              </button>
+              <p className="landing-v11-hero-trust">
+                <span>✓ Pago único en tu moneda local</span>
+                <span aria-hidden="true" className="landing-v11-hero-trust-dot">·</span>
+                <span>✓ Garantía de 7 días sin riesgo</span>
+              </p>
+              <a
+                className="landing-v11-hero-nocard"
+                href={NO_CARD_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={()=>{try{trackProductEvent("no_card_whatsapp_click",{placement:"landing_hero"});}catch(e){}}}
+              >¿Sin tarjeta o preferís transferencia? <b>Pagá por transferencia / QR por WhatsApp →</b></a>
+              <p className="landing-v11-checkout-note">🔒 Al tocar el botón se abre el checkout seguro de Hotmart con el {XMAS_PROMO_ACTIVE?`descuento de USD ${PURCHASE_PRICE_USD}`:"precio"} ya aplicado y convertido a tu moneda local. Acceso inmediato.</p>
+              <button type="button" className="landing-v11-hero-howto" onClick={()=>tutorial("landing_hero")}>o mirá primero cómo funciona ↓</button>
             </div>
             <div className="landing-v11-brand-line">Ordená la boda. Disfrutá el proceso.</div>
           </div>
@@ -3004,7 +3026,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
             <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_offer")}>Ver cómo funciona</button>
             <div className="landing-v11-price-trust">
-              <span>✓ Pago seguro vía Hotmart (se convierte a tu moneda local)</span>
+              <span>✓ Se abre el checkout seguro de Hotmart{XMAS_PROMO_ACTIVE?` con el descuento de USD ${PURCHASE_PRICE_USD} ya aplicado`:""}, convertido a tu moneda local</span>
               <span>✓ Garantía de 7 días sin riesgo · devolución en un clic</span>
             </div>
           </div>
@@ -3049,7 +3071,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
               <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_final")}>Ver cómo funciona</button>
             </div>
-            <small>Pago único vía Hotmart · conversión automática a tu moneda local · garantía de 7 días · acceso inmediato</small>
+            <small>Se abre el checkout seguro de Hotmart{XMAS_PROMO_ACTIVE?` con el descuento de USD ${PURCHASE_PRICE_USD} ya aplicado`:""} · convertido a tu moneda local · pago único · garantía de 7 días · acceso inmediato</small>
             <NoCardWhatsApp placement="landing_final" compact/>
           </div>
         </div>
@@ -3631,6 +3653,7 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
     setError("");
     const cleanEmail=email.toLowerCase().trim();
     if(!cleanEmail.includes("@")) return setError("Escribí un email válido.");
+    const { isValidPhoneNumber, getCountryCallingCode } = await import("react-phone-number-input");
     if(!phone || !isValidPhoneNumber(phone)) return setError("Elegí el país y escribí un celular válido.");
     setLoading(true);
     try{
@@ -3660,23 +3683,25 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
       </div>
       <input name="app-field-3007" value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre" style={{marginBottom:12}}/>
       <input name="app-field-3008" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@email.com" style={{marginBottom:12}}/>
-      <PhoneInput
-        id="purchase-phone"
-        name="purchase_phone"
-        international
-        countryCallingCodeEditable={false}
-        defaultCountry="PY"
-        value={phone}
-        onChange={setPhone}
-        onCountryChange={c=>c&&setCountry(c)}
-        countrySelectProps={{
-          id:"purchase-phone-country",
-          name:"purchase_phone_country",
-          "aria-label":"País del número de celular"
-        }}
-        placeholder="Celular"
-        autoComplete="tel"
-      />
+      <Suspense fallback={<input disabled placeholder="Celular" aria-label="Celular" style={{marginBottom:12}}/>}>
+        <PhoneInput
+          id="purchase-phone"
+          name="purchase_phone"
+          international
+          countryCallingCodeEditable={false}
+          defaultCountry="PY"
+          value={phone}
+          onChange={setPhone}
+          onCountryChange={c=>c&&setCountry(c)}
+          countrySelectProps={{
+            id:"purchase-phone-country",
+            name:"purchase_phone_country",
+            "aria-label":"País del número de celular"
+          }}
+          placeholder="Celular"
+          autoComplete="tel"
+        />
+      </Suspense>
       {error&&<p style={{fontFamily:"'Lora',serif",fontSize:".92rem",color:"#b64343",lineHeight:1.45,margin:"8px 0 12px"}}>{error}</p>}
       <button className="pbtn" disabled={loading} onClick={submit} style={{width:"100%",marginTop:8}}>{loading?"Preparando pago...":`Ir al pago seguro · ${PURCHASE_PRICE_LABEL} →`}</button>
       <p style={{fontFamily:"'Lora',serif",fontSize:".78rem",color:DIMSOFT,lineHeight:1.45,textAlign:"center",margin:"14px 0 0"}}>El pago se procesa en Hotmart. Usá el mismo email para comprar y para crear tu acceso.</p>
@@ -14842,6 +14867,12 @@ export default function App(){
 
   const initialPurchaseEmail=(()=>{ try{return localStorage.getItem("ceci_purchase_email")||user?.email||"";}catch(e){return user?.email||"";} })();
   const demo=isDemoUser(user);
+
+  // Si al final no se muestra la landing (sesión iniciada, recuperación, etc.), sacar el hero estático de index.html.
+  useEffect(()=>{
+    if(authLoading) return;
+    if(!(view==="landing" && !user)) window.__tboHideShell?.();
+  },[authLoading,view,user]);
 
   // Sincronización GA4 + Clarity: espera a que authLoading termine para que clientas recurrentes jamás contaminen /landing
   useEffect(()=>{
