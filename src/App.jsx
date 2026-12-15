@@ -1322,6 +1322,92 @@ const landingMoney = (value,currency) => {
   return `${symbol} ${new Intl.NumberFormat("es-PY",{maximumFractionDigits:0}).format(Math.round(amount))}`;
 };
 
+// Acordeón "Tu boda paso a paso": una etapa abierta a la vez (Etapa 1 por defecto).
+const LANDING_STAGES = [
+  {
+    id:"etapa_1", icon:"💍", title:"Etapa 1: Recién comprometida", quote:"No sé por dónde empezar sin gastar de más",
+    happens:"Todo el mundo te pregunta fecha y salón, pero si empezás a pedir presupuestos sin techo real, podés comprometer el 60% del dinero en lo primero que te enamora.",
+    tip:"Antes de señar el salón, definí tus 3 prioridades no negociables y dividí tu presupuesto total por categorías.",
+    solvesLabel:"Cómo lo resuelve Tu Boda Organizada",
+    solves:"Con la Calculadora Real y el módulo de Presupuesto sabés exactamente cuánto podés gastar en cada rubro antes de firmar nada.",
+    cta:"Empezar ordenada", source:"landing_etapa_1"
+  },
+  {
+    id:"etapa_2", icon:"📑", title:"Etapa 2: Buscando y contratando proveedores", quote:"Tengo precios perdidos en chats",
+    happens:"Cotizaciones en WhatsApp, señas anotadas en notas del celular, miedo a que te cobren de más o a olvidarte cuándo vence el próximo pago.",
+    tip:"Nunca apruebes un proveedor sin anotar en el mismo minuto: monto total, seña pagada, saldo pendiente y fecha límite de pago.",
+    solvesLabel:"Cómo lo resuelve Tu Boda Organizada",
+    solves:"Centralizás todos tus proveedores, contratos y calendario de pagos en un solo panel para que no se te escape ni una seña.",
+    cta:"Controlar mis pagos y proveedores", source:"landing_etapa_2"
+  },
+  {
+    id:"etapa_3", icon:"🪑", title:"Etapa 3: Invitados y armado de mesas", quote:"Se me fue de control la lista y las mesas",
+    happens:"Invitados que no confirman, cambios de último momento y discusiones para decidir dónde sentar a cada familia o grupo de amigos.",
+    tip:"Confirmá asistencia 21 días antes y diseñá el plano de mesas visualmente por afinidad — nunca en una planilla de texto que nadie entiende.",
+    solvesLabel:"Cómo lo resuelve Tu Boda Organizada",
+    solves:"Lista de invitados con estado de confirmación + Diseñador visual interactivo de mesas y salón listo para compartir.",
+    cta:"Armar mis mesas sin estrés", source:"landing_etapa_3"
+  },
+  {
+    id:"etapa_4", icon:"⏳", title:"Etapa 4: Recta final y el gran día", quote:"Tengo miedo de olvidarme algo importante",
+    happens:"Faltan semanas o días, el corazón va a mil y no sabés si el DJ tiene tus canciones o quién coordina cada momento el día de la boda.",
+    tip:"Armá un cronograma minuto a minuto con responsables y una guía musical exacta (cortejo, entrada, votos, salida) para que nadie te moleste ese día.",
+    solvesLabel:"Cómo lo resuelve el sistema",
+    solves:<>Tu Boda Organizada incluye el Cronograma del día y el Módulo de Música — y si querés blindar cada detalle previo al "sí", podés sumar <strong>Los Últimos Detalles</strong>.</>,
+    cta:"Organizar mi boda", source:"landing_etapa_4", upsell:true
+  },
+  {
+    id:"etapa_planner", icon:"🤝", title:"¿Y si ya tengo Wedding Planner? ¿Igual me sirve?", quote:null,
+    happens:"Muchas novias creen que la planner lo resuelve todo, pero la realidad es que tu dinero, tus invitados y tus canciones siguen siendo decisiones tuyas.",
+    tip:"Tu planner coordina proveedores y la logística del evento, pero vos necesitás visibilidad en tiempo real sin tener que pedirle un archivo actualizado cada semana.",
+    solvesLabel:"Cómo lo resuelve Tu Boda Organizada",
+    solves:"Te da un tablero privado para vos y tu pareja con presupuesto en vivo, lista de invitados, pagos y la música exacta que sueñan — el complemento ideal para trabajar en equipo con tu planner.",
+    cta:"Tener el control de mi boda", source:"landing_etapa_planner"
+  }
+];
+
+function LandingStageAccordion({onBuy,trackEvent}){
+  const [open,setOpen] = useState("etapa_1");
+  const toggle = (stage) => {
+    setOpen(current => {
+      const next = current===stage ? null : stage;
+      if(next){ try{ trackEvent?.("stage_accordion_toggled",{stage:next}); }catch(e){} }
+      return next;
+    });
+  };
+  return <div className="landing-v16-stages">
+    {LANDING_STAGES.map(stage=>{
+      const isOpen = open===stage.id;
+      const panelId = `landing-stage-${stage.id}`;
+      return <article key={stage.id} className={`landing-v16-stage${isOpen?" is-open":""}`}>
+        <button type="button" className="landing-v16-stage-head" aria-expanded={isOpen} aria-controls={panelId} onClick={()=>toggle(stage.id)}>
+          <span className="landing-v16-stage-icon" aria-hidden="true">{stage.icon}</span>
+          <span className="landing-v16-stage-titles">
+            <b>{stage.title}</b>
+            {stage.quote&&<small>("{stage.quote}")</small>}
+          </span>
+          <span className="landing-v16-stage-chevron" aria-hidden="true">{isOpen?"−":"+"}</span>
+        </button>
+        {isOpen&&<div className="landing-v16-stage-body" id={panelId}>
+          <div className="landing-v16-stage-block"><span>Qué te pasa en esta etapa</span><p>{stage.happens}</p></div>
+          <div className="landing-v16-stage-block is-tip"><span>Tip real de Ceci</span><p>{stage.tip}</p></div>
+          <div className="landing-v16-stage-block"><span>{stage.solvesLabel}</span><p>{stage.solves}</p></div>
+          <div className="landing-v16-stage-cta">
+            <button type="button" className="landing-v11-primary" onClick={()=>onBuy(stage.source)}>{stage.cta} · USD {PURCHASE_PRICE_USD} →</button>
+            {stage.upsell&&<a
+              className="landing-v16-stage-upsell"
+              href={buildUltimosDetallesUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e)=>{ e.currentTarget.href = buildUltimosDetallesUrl(); try{ trackEvent?.("ultimos_detalles_clicked",{source:"landing_etapa_4"}); }catch(err){} }}
+            >Ver Los Últimos Detalles →</a>}
+          </div>
+        </div>}
+      </article>;
+    })}
+  </div>;
+}
+
 function LandingSectionHeading({eyebrow,title,copy,align="left"}){
   return <div className={`landing-v11-heading is-${align}`}>
     {eyebrow&&<span className="landing-v11-eyebrow">{eyebrow}</span>}
@@ -1520,7 +1606,8 @@ function LandingBudgetCalculator({onBuy,onGuide,trackEvent,preset}){
         <p>Una boda se vuelve mucho más fácil de decidir cuando dejás de adivinar y empezás a ver los números.</p>
         <p>Dentro de Tu Boda Organizada reemplazás estas referencias por tus números reales y seguís lo presupuestado, cotizado, pagado y pendiente.</p>
         <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Guardar este presupuesto en Tu Boda Organizada · USD {PURCHASE_PRICE_USD} →</button>
-        <small>Pago único · moneda local vía Hotmart · garantía de 7 días</small>
+        <p className="landing-v11-checkout-note landing-v15-anchor">Cuesta menos que un solo centro de mesa · Pago único de USD {PURCHASE_PRICE_USD}</p>
+        <small>Moneda local vía Hotmart · garantía de 7 días</small>
         {onGuide&&<button type="button" className="landing-v11-micro-link" onClick={()=>{trackEvent?.("landing_calculator_guide_clicked",{currency,guests,tier});onGuide();}}>¿Todavía estás empezando? Descargá gratis la guía de 12 páginas 💌</button>}
       </div>
     </div>
@@ -2638,9 +2725,8 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         <div className="landing-v11-hero">
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
-            <h1>Tu boda no debería <em>vivir en tu cabeza.</em></h1>
-            <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
-            <p className="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
+            <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
+            <p>Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
             <div className="landing-v11-hero-buy">
               <button type="button" className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")}>
                 <span>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</span>
@@ -2682,6 +2768,11 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
   </button>
           </div>
         </div>
+      </section>
+
+      <section className="responsive-shell landing-v11-section landing-v16-stages-section" data-ga-section="wedding_stages">
+        <LandingSectionHeading title="Tu boda paso a paso: en qué etapa estás hoy" align="center"/>
+        <LandingStageAccordion onBuy={buy} trackEvent={trackProductEvent}/>
       </section>
 
       <section className="landing-v11-pain-band" data-ga-section="pain_points">
@@ -2791,6 +2882,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               <strong>App completa + Guía 55 págs + 9 Excel</strong>
             </div>
             <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
+            <p className="landing-v11-checkout-note landing-v15-anchor">Menos de lo que cuesta una cena para dos — y te evita perder cientos de dólares en errores o desorden.</p>
             <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
             <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>
@@ -2955,6 +3047,10 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <p>Ordená hora, momento, duración, responsables, proveedores y notas. El cronograma también contempla aprobación de ambos novios dentro de la planificación.</p>
           </article>
         </div>
+        <div className="landing-v15-inline-cta">
+          <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_checklist_timeline")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
+          <p className="landing-v11-checkout-note landing-v15-anchor">Todo listo en un solo sistema · USD {PURCHASE_PRICE_USD} · Garantía de 7 días</p>
+        </div>
       </section>
 
       <section className="landing-v11-planner-section">
@@ -3095,10 +3191,11 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <span className="landing-v11-eyebrow">No tenés que seguir siendo la única persona que entiende cómo encaja todo.</span>
             <h2>Tu boda va a seguir teniendo decisiones. Pero no todas tienen que seguir viviendo en tu cabeza.</h2>
             <p>Sacate una parte de la boda de la cabeza sin perder el control. Empezá con lo que ya tenés; lo demás puede entrar después.</p>
-            <div className="landing-v11-actions is-center">
-              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
-              <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_final")}>Ver cómo funciona</button>
+            <div className="landing-v15-inline-cta">
+              <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_final")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
+              <p className="landing-v11-checkout-note landing-v15-anchor">Menos que una cena o un detalle menor de la boda — y te ahorra meses de estrés.</p>
             </div>
+            <button type="button" className="landing-v11-hero-howto landing-v15-closing-howto" onClick={()=>tutorial("landing_final")}>o mirá primero cómo funciona ↓</button>
             <small>Se abre el checkout seguro de Hotmart{XMAS_PROMO_ACTIVE?` con el descuento de USD ${PURCHASE_PRICE_USD} ya aplicado`:""} · convertido a tu moneda local · pago único · garantía de 7 días · acceso inmediato</small>
             <NoCardWhatsApp placement="landing_final" compact/>
           </div>

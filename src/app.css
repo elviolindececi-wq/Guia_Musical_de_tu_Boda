@@ -5627,3 +5627,42 @@ button.landing-v9-tool:active{
 .landing-v14-story-teaser h2{margin:0;color:var(--lv11-ink,#1A1A14);font-family:'Playfair Display',serif;font-size:clamp(1.55rem,3.6vw,2.4rem);font-weight:600;line-height:1.12}
 .landing-v14-story-teaser .landing-v11-secondary{min-width:260px}
 @media(max-width:760px){.landing-v14-story-teaser-inner{padding-left:20px;padding-right:20px}.landing-v14-story-teaser .landing-v11-secondary{width:100%}}
+
+/* ── v15: CTAs con anclaje de precio a lo largo de la landing ── */
+.landing-v15-anchor{margin:8px auto 0;max-width:460px;color:rgba(26,26,20,.66);font-size:.76rem;font-style:italic}
+.landing-v15-inline-cta{display:grid;justify-items:center;gap:0;max-width:460px;margin:clamp(22px,4vw,34px) auto 0}
+.landing-v15-inline-cta .landing-v11-primary{width:100%}
+.landing-v11-closing-card .landing-v15-anchor{color:rgba(248,242,231,.78)}
+.landing-v11-calculator-bridge>p.landing-v15-anchor{display:block;margin:8px auto 0;color:rgba(26,26,20,.66);font-size:.74rem;line-height:1.45}
+.landing-v11-closing-card .landing-v15-inline-cta{margin-top:0}
+.landing-v15-closing-howto{display:block;margin:6px auto 0;color:rgba(248,242,231,.72)}
+
+/* ── v16: acordeón "Tu boda paso a paso" ── */
+.landing-v16-stages-section .landing-v11-heading{margin-bottom:22px}
+.landing-v16-stages{display:grid;gap:10px;max-width:820px;margin:0 auto}
+.landing-v16-stage{border:1px solid rgba(201,169,110,.32);border-radius:18px;background:var(--lv11-paper,#FFFDF8);box-shadow:0 8px 24px rgba(63,50,31,.05);overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.landing-v16-stage.is-open{border-color:rgba(74,94,58,.42);box-shadow:0 14px 34px rgba(74,94,58,.1)}
+.landing-v16-stage-head{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:15px 16px;border:0;background:none;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Lora',serif;color:var(--lv11-ink,#1A1A14)}
+.landing-v16-stage-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(201,169,110,.16);font-size:1.25rem}
+.landing-v16-stage-titles{display:grid;gap:2px}
+.landing-v16-stage-titles b{font-family:'Playfair Display',serif;font-size:1.06rem;font-weight:600;line-height:1.2}
+.landing-v16-stage-titles small{color:rgba(26,26,20,.56);font-size:.8rem;font-style:italic;line-height:1.35}
+.landing-v16-stage-chevron{display:grid;place-items:center;width:30px;height:30px;border-radius:99px;border:1px solid rgba(74,94,58,.25);color:var(--lv11-green,#4A5E3A);font-size:1.1rem;font-weight:700}
+.landing-v16-stage.is-open .landing-v16-stage-chevron{background:var(--lv11-green,#4A5E3A);border-color:var(--lv11-green,#4A5E3A);color:#FFF9EC}
+.landing-v16-stage-body{display:grid;gap:10px;padding:2px 16px 18px;animation:fadeUp .25s ease both}
+.landing-v16-stage-block{padding:12px 14px;border-radius:14px;background:rgba(74,94,58,.05)}
+.landing-v16-stage-block>span{display:block;margin-bottom:4px;color:var(--lv11-green,#4A5E3A);font-family:'Cinzel',serif;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.landing-v16-stage-block>p{margin:0;color:rgba(26,26,20,.74);font-family:'Lora',serif;font-size:.9rem;line-height:1.6}
+.landing-v16-stage-block.is-tip{border-left:3px solid var(--lv11-gold,#C9A96E);border-radius:0 14px 14px 0;background:rgba(201,169,110,.12)}
+.landing-v16-stage-block.is-tip>p{color:#3F5131;font-style:italic}
+.landing-v16-stage-cta{display:grid;justify-items:center;gap:10px;margin-top:4px}
+.landing-v16-stage-cta .landing-v11-primary{width:100%;max-width:460px}
+@media(max-width:760px){
+  .landing-v16-stages-section{padding-left:16px;padding-right:16px}
+  .landing-v16-stage-head{gap:10px;padding:13px 12px}
+  .landing-v16-stage-icon{width:36px;height:36px;font-size:1.1rem}
+  .landing-v16-stage-titles b{font-size:.98rem}
+  .landing-v16-stage-body{padding:0 12px 14px}
+  .landing-v16-stage-block>p{font-size:.86rem}
+}
+.landing-v16-stage-upsell{color:var(--lv11-green,#4A5E3A);font-family:'Lora',serif;font-size:.86rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
