@@ -63,6 +63,114 @@
     <link rel="manifest" href="/manifest.json">
   </head>
   <body>
+    <!-- Hero estático: se pinta antes de que cargue el JS (mejora LCP en navegadores internos de Instagram/TikTok).
+         React lo reemplaza apenas monta la landing. Solo se muestra en "/" a visitantes sin sesión. -->
+    <div id="tbo-shell" class="landing-v11" hidden>
+      <div class="landing-v11-xmas-bar" role="note" data-xmas>
+        <span>🎄 Regalo de Navidad: <b>USD 27</b> en vez de USD 37 con el código <b>NAVIDAD2026</b> · solo hasta el 31 de diciembre</span>
+        <button type="button" data-shell-intent="buy">Quiero mi USD 27 →</button>
+      </div>
+      <header class="landing-v11-header">
+        <div class="responsive-shell landing-v11-header-inner">
+          <div>
+            <div class="brand-logo">El Violín de Ceci</div>
+            <div class="landing-v11-brand-sub">Tu Boda Organizada</div>
+          </div>
+          <div class="landing-v11-header-actions">
+            <button type="button" class="landing-v11-header-demo" data-shell-intent="howto">Ver cómo funciona</button>
+            <button type="button" class="landing-v11-login" data-shell-intent="login">Ya compré / Ingresar</button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section class="responsive-shell landing-v11-hero-wrap">
+          <div class="landing-v11-hero">
+            <div class="landing-v11-hero-copy">
+              <span class="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
+              <h1>Tu boda no debería <em>vivir en tu cabeza.</em></h1>
+              <p>Presupuestos en WhatsApp, pagos en una planilla, invitados sin confirmar y canciones repartidas por todos lados.</p>
+              <p class="landing-v11-hero-emphasis"><strong>Tu Boda Organizada conecta todo en un solo sistema</strong> para ver qué ya resolviste, qué falta y qué hacer después.</p>
+              <div class="landing-v11-hero-buy">
+                <button type="button" class="landing-v11-primary landing-v11-hero-cta" data-shell-intent="buy">
+                  <span>Organizar mi boda · USD <span data-shell-price>27</span> →</span>
+                  <small data-xmas>antes USD 37 · cupón NAVIDAD2026 aplicado hasta el 31/12</small>
+                </button>
+                <p class="landing-v11-hero-trust">
+                  <span>✓ Pago único en tu moneda local</span>
+                  <span aria-hidden="true" class="landing-v11-hero-trust-dot">·</span>
+                  <span>✓ Garantía de 7 días sin riesgo</span>
+                </p>
+                <a class="landing-v11-hero-nocard" target="_blank" rel="noopener noreferrer" href="https://wa.me/595985689454?text=%C2%A1Hola%20Ceci!%20Quiero%20Tu%20Boda%20Organizada%20(USD%2027)%20pero%20no%20tengo%20tarjeta.%20%C2%BFC%C3%B3mo%20pago%20por%20transferencia%3F">¿Sin tarjeta o preferís transferencia? <b>Pagá por transferencia / QR por WhatsApp →</b></a>
+                <p class="landing-v11-checkout-note">🔒 Al tocar el botón se abre el checkout seguro de Hotmart con el <span data-shell-discount>descuento de USD 27</span> ya aplicado y convertido a tu moneda local. Acceso inmediato.</p>
+                <button type="button" class="landing-v11-hero-howto" data-shell-intent="howto">o mirá primero cómo funciona ↓</button>
+              </div>
+            </div>
+            <div class="landing-v11-hero-visual">
+              <div class="landing-v11-hero-image-frame">
+                <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" fetchpriority="high" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function(){
+        var el = document.getElementById('tbo-shell');
+        if (!el) return;
+        var remove = function(){ if (el && el.parentNode) el.parentNode.removeChild(el); el = null; };
+        window.__tboHideShell = remove;
+        window.__tboTakeShellIntent = function(){ var i = window.__tboShellIntent; window.__tboShellIntent = null; return i; };
+        var show = location.pathname === '/' &&
+          !/[?&](modo|auth)=/.test(location.search) &&
+          !/access_token|type=recovery/.test(location.hash);
+        try {
+          for (var i = 0; show && i < localStorage.length; i++) {
+            if (/^sb-.*-auth-token$/.test(localStorage.key(i) || '')) show = false;
+          }
+        } catch (e) {}
+        if (!show) { remove(); return; }
+        // Misma regla que XMAS_PROMO_ENDS_AT en App.jsx (31/12/2026 23:59:59 hora PY).
+        var xmas = Date.now() < Date.UTC(2027, 0, 1, 2, 59, 59);
+        if (!xmas) {
+          var xs = el.querySelectorAll('[data-xmas]');
+          for (var j = 0; j < xs.length; j++) xs[j].parentNode.removeChild(xs[j]);
+          el.querySelector('[data-shell-price]').textContent = '37';
+          el.querySelector('[data-shell-discount]').textContent = 'precio';
+        }
+        el.hidden = false;
+        // Si tocan un botón antes de que cargue React, guardamos la intención y la ejecuta la landing
+        // (con todo el tracking). Si React tarda demasiado, vamos directo al checkout de Hotmart.
+        el.addEventListener('click', function(e){
+          var t = e.target.closest && e.target.closest('[data-shell-intent]');
+          if (!t) return;
+          e.preventDefault();
+          var intent = t.getAttribute('data-shell-intent');
+          window.__tboShellIntent = intent;
+          if (intent !== 'buy') return;
+          t.setAttribute('aria-busy', 'true');
+          setTimeout(function(){
+            if (window.__tboShellIntent !== 'buy') return;
+            // Mismo evento que manda React en goDirectCheckout (GA4 begin_checkout). El InitiateCheckout
+            // de Meta lo registra el píxel de Hotmart en el checkout, igual que en el flujo normal.
+            try {
+              window.gtag && window.gtag('event', 'begin_checkout', {
+                currency: 'USD', value: xmas ? 27 : 37, cta_source: 'landing_hero_shell_fallback', user_type: 'prospect',
+                items: [{ item_id: 'tu-boda-organizada-usd37', item_name: 'Tu Boda Organizada · El Sistema de Ceci', item_brand: 'El Violín de Ceci', item_category: 'Producto Digital Bodas', price: xmas ? 27 : 37, quantity: 1 }],
+                transport_type: 'beacon'
+              });
+            } catch (e) {}
+            var url = 'https://pay.hotmart.com/W106077396L?checkoutMode=10&bid=1783991520846' +
+              (xmas ? '&off=hl2ic303&offDiscount=NAVIDAD2026' : '');
+            var q = location.search.replace(/^\?/, '');
+            if (q) url += '&' + q;
+            location.href = url;
+          }, 6000);
+        });
+        // Red de seguridad: nunca dejar el hero estático más de 12 s.
+        setTimeout(remove, 12000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <!-- Hotmart Analytics (non-blocking after main app parse) -->
