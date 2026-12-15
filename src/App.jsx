@@ -3147,7 +3147,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <strong>USD {PURCHASE_PRICE_USD}</strong>{XMAS_PROMO_ACTIVE&&<em className="landing-v11-xmas-was">antes USD {PURCHASE_PRICE_FULL_USD} · cupón NAVIDAD2026 aplicado</em>}
             <b>Pago único</b>
             <p>Acceso inmediato · sin suscripción</p>
-            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}>Organizar mi boda · USD {PURCHASE_PRICE_USD}</button>
+            <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_offer")}><span>Organizar mi boda · <span className="landing-v11-nowrap">USD {PURCHASE_PRICE_USD}</span></span></button>
             <button type="button" className="landing-v11-secondary" onClick={()=>tutorial("landing_offer")}>Ver cómo funciona</button>
             <div className="landing-v11-price-trust">
               <span>✓ Se abre el checkout seguro de Hotmart{XMAS_PROMO_ACTIVE?` con el descuento de USD ${PURCHASE_PRICE_USD} ya aplicado`:""}, convertido a tu moneda local</span>

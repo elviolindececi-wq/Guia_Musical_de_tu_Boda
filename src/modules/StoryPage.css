@@ -7,7 +7,7 @@
 .stp-brand span{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(26,26,20,.55)}
 .stp-brand b{font-family:'Playfair Display',serif;font-weight:600;font-size:.95rem}
 .stp-article{max-width:760px;margin:0 auto;padding:clamp(32px,6vw,64px) clamp(20px,4vw,28px) clamp(56px,8vw,96px)}
-.stp-article h2{margin:0 0 24px;font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4.6vw,3.1rem);font-weight:600;line-height:1.08}
+.stp-article h1{margin:0 0 24px;font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4.6vw,3.1rem);font-weight:600;line-height:1.08}
 .stp-article p{margin:0 0 16px;color:rgba(26,26,20,.74);font-size:1.02rem;line-height:1.75}
 .stp-quotes{display:grid;gap:12px;margin:22px 0 26px}
 .stp-quotes blockquote{margin:0;padding:14px 18px 14px 20px;border-left:3px solid var(--gold);border-radius:0 14px 14px 0;background:var(--paper);color:var(--green);font-family:'Playfair Display',serif;font-size:1.12rem;font-style:italic;line-height:1.45;box-shadow:0 8px 22px rgba(63,50,31,.06)}

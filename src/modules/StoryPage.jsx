@@ -32,7 +32,7 @@ export default function StoryPage() {
     </header>
 
     <article className="stp-article">
-      <h2>Lo que vi detrás de más de 100 bodas (y lo que ninguna novia te cuenta antes de casarse)</h2>
+      <h1>Lo que vi detrás de más de 100 bodas (y lo que ninguna novia te cuenta antes de casarse)</h1>
       <p>Cuando tocás el violín en la entrada de una boda, todo el mundo ve el momento perfecto: las flores, la música, las lágrimas de emoción. Pero yo también veo lo que pasa 15 minutos antes detrás de la puerta.</p>
       <p>Vi novias revisando el celular desesperadas buscando un presupuesto perdido en WhatsApp. Vi parejas discutiendo la noche anterior por una mesa mal armada. Y después de acompañar tantos casamientos —y sentarme a entrevistar a más de 100 novias reales— entendí que casi todas repetían las mismas frases:</p>
       <div className="stp-quotes">

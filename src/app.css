@@ -5666,3 +5666,23 @@ button.landing-v9-tool:active{
   .landing-v16-stage-block>p{font-size:.86rem}
 }
 .landing-v16-stage-upsell{color:var(--lv11-green,#4A5E3A);font-family:'Lora',serif;font-size:.86rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+
+/* ── v17: ajustes visuales detectados en producción ── */
+/* 1) Portadas de las guías: proporción natural (440×621), sin estirarse nunca */
+.landing-v11-guide-paid>img,.landing-v11-free-guide img{height:auto;aspect-ratio:440 / 621;object-fit:cover}
+@media(max-width:760px){
+  .landing-v11-guide-paid{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .landing-v11-guide-paid>img{width:min(62%,220px);grid-row:auto}
+  .landing-v11-guide-paid-points{justify-content:center}
+  .landing-v11-free-guide{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .landing-v11-free-guide img{width:min(56%,200px);align-self:center}
+}
+/* 2) Desktop: H1 más compacto para que el botón y la garantía entren arriba del pliegue (1280×800) */
+@media(min-width:761px){
+  .landing-v11-hero-wrap{padding-top:14px}
+  .landing-v11-hero{padding-top:clamp(24px,3vw,40px);padding-bottom:clamp(24px,3vw,40px)}
+  .landing-v11-hero h1{font-size:clamp(2.2rem,3.4vw,3.05rem);line-height:1.06;letter-spacing:-.03em;margin:14px 0 12px}
+}
+/* 3) Que "USD 27" nunca quede partido en el botón */
+.landing-v11-nowrap{white-space:nowrap}
+@media(max-width:760px){.landing-v11-price-card .landing-v11-primary{padding:14px 12px;font-size:.84rem}}
