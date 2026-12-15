@@ -9,6 +9,7 @@ const PhoneInput = lazy(() => Promise.all([
 ]).then(([mod]) => mod));
 import "./app.css";
 import LandingSeatingDemo from "./modules/LandingSeatingDemo.jsx";
+import { openHistoria } from "./nav.js";
 import {
   sendGa4Event,
   trackVirtualPageView,
@@ -167,6 +168,26 @@ export const buildHotmartCheckoutUrl = (checkoutUrl = HOTMART_CHECKOUT_URL) => {
     return url.toString();
   } catch(e) {
     return checkoutUrl;
+  }
+};
+
+const ULTIMOS_DETALLES_CHECKOUT_URL = "https://pay.hotmart.com/V108908541F?checkoutMode=10&bid=1797292652493";
+// Link a Los Últimos Detalles con las UTM de la visita (de location.search o, si ya se limpiaron, las guardadas al entrar).
+export const buildUltimosDetallesUrl = () => {
+  if(typeof window === "undefined") return ULTIMOS_DETALLES_CHECKOUT_URL;
+  try {
+    const url = new URL(ULTIMOS_DETALLES_CHECKOUT_URL);
+    const current = new URLSearchParams(window.location.search || "");
+    current.forEach((value, name) => {
+      if(/^utm_/i.test(name) && value && !url.searchParams.has(name)) url.searchParams.set(name, value);
+    });
+    const stored = captureMarketingParams();
+    Object.entries(stored || {}).forEach(([name, value]) => {
+      if(/^utm_/i.test(name) && value && !url.searchParams.has(name)) url.searchParams.set(name, value);
+    });
+    return url.toString();
+  } catch(e) {
+    return ULTIMOS_DETALLES_CHECKOUT_URL;
   }
 };
 
@@ -2773,6 +2794,13 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
             <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>
+        </div>
+      </section>
+
+      <section id="landing-ceci-story" className="landing-v14-story-teaser" data-ga-section="ceci_story_teaser">
+        <div className="responsive-shell landing-v14-story-teaser-inner">
+          <h2>Lo que vi detrás de más de 100 bodas (y lo que ninguna novia te cuenta antes de casarse)</h2>
+          <button type="button" className="landing-v11-secondary" onClick={()=>{ trackProductEvent("ceci_story_opened",{source:"landing_story_teaser"}); openHistoria("landing_story_teaser"); }}>Leer la historia de Ceci →</button>
         </div>
       </section>
 
