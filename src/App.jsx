@@ -1608,7 +1608,6 @@ function LandingBudgetCalculator({onBuy,onGuide,trackEvent,preset}){
         <button type="button" className="landing-v11-primary" onClick={()=>{trackEvent?.("landing_calculator_cta_clicked",{currency,guests,tier});onBuy();}}>Guardar este presupuesto en Tu Boda Organizada · USD {PURCHASE_PRICE_USD} →</button>
         <p className="landing-v11-checkout-note landing-v15-anchor">Cuesta menos que un solo centro de mesa · Pago único de USD {PURCHASE_PRICE_USD}</p>
         <small>Moneda local vía Hotmart · garantía de 7 días</small>
-        {onGuide&&<button type="button" className="landing-v11-micro-link" onClick={()=>{trackEvent?.("landing_calculator_guide_clicked",{currency,guests,tier});onGuide();}}>¿Todavía estás empezando? Descargá gratis la guía de 12 páginas 💌</button>}
       </div>
     </div>
   </div>;
@@ -2885,7 +2884,6 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             <button type="button" className="landing-v11-primary" onClick={()=>buy("landing_tutorial")}>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</button>
             <p className="landing-v11-checkout-note landing-v15-anchor">Menos de lo que cuesta una cena para dos — y te evita perder cientos de dólares en errores o desorden.</p>
             <span>✓ Acceso inmediato · ✓ Moneda local en Hotmart · ✓ Garantía de 7 días</span>
-            <button type="button" className="landing-v11-micro-link" onClick={()=>jumpToLanding("landing-budget-calculator","tutorial_to_calculator")}>¿Querés probar gratis primero? Calculá el presupuesto de tu boda ↓</button>
           </div>
         </div>
       </section>
