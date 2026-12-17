@@ -5690,3 +5690,22 @@ button.landing-v9-tool:active{
 /* 3) Que "USD 27" nunca quede partido en el botón */
 .landing-v11-nowrap{white-space:nowrap}
 @media(max-width:760px){.landing-v11-price-card .landing-v11-primary{padding:14px 12px;font-size:.84rem}}
+
+/* Demos: aviso de vista simplificada + qué trae la app completa */
+.tbo-demo-badge{display:inline-flex;align-items:center;gap:6px;margin:6px 0 12px;padding:5px 12px;border:1px dashed rgba(107,77,44,.55);border-radius:999px;background:rgba(246,240,230,.7);color:#6B4D2C;font-family:'Poppins',sans-serif;font-size:.72rem;font-weight:500;line-height:1.3}
+.tbo-demo-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#B08A5A;flex:none}
+.tbo-demo-badge-row{display:flex;justify-content:center;margin-bottom:6px}
+.tbo-pro-box{margin:22px auto 0;max-width:760px;padding:clamp(20px,3vw,28px);border-radius:18px;background:#2B211A;color:#F6F0E6;text-align:left}
+.tbo-pro-head small{display:block;font-family:'Poppins',sans-serif;font-size:.78rem;font-weight:500;color:#D9BF98;margin-bottom:12px}
+.tbo-pro-box ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:9px}
+.tbo-pro-box li{position:relative;padding-left:26px;font-family:'Poppins',sans-serif;font-size:.9rem;line-height:1.5;color:rgba(246,240,230,.9)}
+.tbo-pro-box li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#D9BF98;color:#2B211A;font-size:.66rem;font-weight:700}
+.tbo-pro-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:0;border-radius:999px;background:#D9BF98;color:#2B211A;font-family:'Poppins',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s}
+.tbo-pro-cta:hover{background:#E6CFAB}
+.tbo-pro-box.is-on-dark{background:#F6F0E6;color:#2B211A}
+.tbo-pro-box.is-on-dark .tbo-pro-head small{color:#6B4D2C}
+.tbo-pro-box.is-on-dark li{color:#4a3a2c}
+.tbo-pro-box.is-on-dark li::before{background:#2B211A;color:#F6F0E6}
+.tbo-pro-box.is-on-dark .tbo-pro-cta{background:#2B211A;color:#F6F0E6}
+.landing-v13-taste-copy .tbo-pro-box{margin-left:0;margin-right:0}
+@media(max-width:760px){.tbo-pro-cta{width:100%;text-align:center}}

@@ -1925,6 +1925,53 @@ function LandingSalonMiniDemo({onBuy,trackEvent}){
   </div>;
 }
 
+const DEMO_PRO = {
+  budget:{name:"Presupuesto",cta:"Quiero el presupuesto completo",items:[
+    "Tus categorías reales, con una distribución sugerida según tu cantidad de invitados",
+    "Estimado, cotizado, pagado y pendiente de cada rubro, sin hacer cuentas a mano",
+    "Conectado con tus proveedores: lo que cotizás y pagás se suma solo",
+    "Cada proveedor en su moneda, con conversión automática",
+    "Aviso cuando los invitados superan lo que presupuestaste"]},
+  salon:{name:"Invitados y salón",cta:"Quiero organizar mis mesas reales",items:[
+    "Tu lista real de invitados: cargás, confirmás, buscás e importás desde Excel",
+    "Asignación automática de mesas y banco de espera para quienes faltan ubicar",
+    "El salón con tus mesas: las movés, las rotás y ubicás la mesa principal y la pista",
+    "Grupos y restricciones para no separar familias ni sentar juntos a quienes no deben",
+    "Exportás la lista con las mesas a Excel para mandarla al salón"]},
+  checklist:{name:"Checklist",cta:"Llevar mi checklist completo",items:[
+    "Más de 100 tareas organizadas por etapas, desde 12 meses antes hasta el gran día",
+    "Un responsable para cada tarea y filtros para ver qué le toca a cada uno",
+    "Las tareas de la música conectadas con tu Banda Sonora",
+    "Revisiones recomendadas con los detalles que suelen olvidarse",
+    "Tu avance queda guardado en tu cuenta"]},
+  timeline:{name:"Cronograma",cta:"Armar mi cronograma real",items:[
+    "Tu cronograma real, con horarios y responsables para cada momento",
+    "La canción y quién la toca, asignadas a cada momento del día",
+    "Los dos lo aprueban antes de darlo por cerrado",
+    "Lo exportás como documento para la coordinadora, el DJ y el fotógrafo"]},
+  music:{name:"Banda Sonora",cta:"Crear mi Banda Sonora",items:[
+    "Un guion musical personalizado para cada momento de tu ceremonia y fiesta",
+    "Hecho a partir de tus gustos, tus canciones importantes, restricciones y estilo",
+    "Los errores frecuentes para tu tipo de boda, antes de que pasen",
+    "Lo guardás en PDF y lo compartís con tu planner, DJ o músicos",
+    "Un link privado para volver a tu guion desde cualquier dispositivo"]},
+};
+function DemoBadge(){
+  return <span className="tbo-demo-badge">Vista de prueba simplificada · la app completa hace mucho más</span>;
+}
+function DemoProBox({module,onBuy,trackEvent,dark=false}){
+  const m=DEMO_PRO[module];
+  return <aside className={`tbo-pro-box${dark?" is-on-dark":""}`} aria-label={`Qué tiene ${m.name} en la app completa`}>
+    <div className="tbo-pro-head">
+      <small>Esto fue una muestra. En la app completa, {m.name}:</small>
+    </div>
+    <ul>{m.items.map(item=><li key={item}>{item}</li>)}</ul>
+    <button type="button" className="tbo-pro-cta" onClick={()=>{trackEvent?.("demo_pro_cta_clicked",{module});onBuy?.();}}>
+      {m.cta} · {PURCHASE_PRICE_LABEL} →
+    </button>
+  </aside>;
+}
+
 function LandingPlanningTastes({onJump,onBuy,trackEvent}){
   const [guideOpen,setGuideOpen] = useState(false);
   const [sampleChecked,setSampleChecked] = useState({});
@@ -2097,6 +2144,7 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
     <div id="landing-checklist-taste" className="landing-v13-taste landing-v13-taste-checklist landing-v13-anchor">
       <div className="landing-v13-taste-copy">
         <span className="landing-v11-eyebrow">Probalo vos misma</span>
+        <DemoBadge/>
         <h2>¿Cuántas de estas cosas ya resolviste?</h2>
         <p>
           Tildá las que ya tenés listas. Fijate cómo cambian los pendientes
@@ -2126,22 +2174,9 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
           <span>resueltas en esta pequeña muestra</span>
         </div>
 
-        <div className="landing-v13-more-tasks">
-          Esto es solo una degustación.
-          <b> Dentro de la plataforma podés tener más de 100 tareas posibles, organizadas por etapas desde 12 meses antes hasta el gran día.</b>
-        </div>
+        <DemoProBox module="checklist" onBuy={onBuy} trackEvent={trackEvent}/>
 
         <div className="landing-v13-taste-actions">
-          <button
-            type="button"
-            className="landing-v13-micro-buy"
-            onClick={()=>{
-              trackEvent?.("landing_checklist_buy_clicked");
-              onBuy();
-            }}
-          >
-            Llevar mi checklist completo · {PURCHASE_PRICE_LABEL}
-          </button>
           <button
             type="button"
             className="landing-v13-next-link"
@@ -2157,6 +2192,7 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
     <div id="landing-timeline-taste" className="landing-v13-taste landing-v13-taste-timeline landing-v13-anchor">
       <div className="landing-v13-taste-copy">
         <span className="landing-v11-eyebrow">Cronograma del gran día</span>
+        <DemoBadge/>
         <h2>La ceremonia empieza a las 19:00. ¿Y qué pasa antes?</h2>
         <p>
           Elegí la hora y mirá cómo cambian no solo los horarios, sino también los detalles que conviene tener controlados.
@@ -2240,16 +2276,7 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
 
         </div>
 
-        <button
-          type="button"
-          className="landing-v13-micro-buy"
-          onClick={()=>{
-            trackEvent?.("landing_timeline_buy_clicked");
-            onBuy();
-          }}
-        >
-          Armar mi cronograma real · {PURCHASE_PRICE_LABEL}
-        </button>
+        <DemoProBox module="timeline" onBuy={onBuy} trackEvent={trackEvent}/>
 
 
         <div id="landing-music-taste" className="landing-v13-music-taste">
@@ -2407,16 +2434,7 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
               para ayudarte a construir un guion musical coherente.
             </p>
 
-            <button
-              type="button"
-              className="landing-v13-micro-buy is-dark"
-              onClick={()=>{
-                trackEvent?.("landing_music_buy_clicked");
-                onBuy();
-              }}
-            >
-              Crear mi Banda Sonora · {PURCHASE_PRICE_LABEL}
-            </button>
+            <DemoProBox module="music" onBuy={onBuy} trackEvent={trackEvent} dark/>
 
           </div>
 
@@ -2933,12 +2951,14 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       </section>
 
       <section id="landing-budget-calculator" className="responsive-shell landing-v11-section" data-ga-section="budget_calculator">
+        <div className="tbo-demo-badge-row"><DemoBadge/></div>
         <LandingBudgetCalculator
           onBuy={()=>buy("landing_calculator")}
           onGuide={guide}
           trackEvent={trackProductEvent}
           preset={budgetPreset}
         />
+        <DemoProBox module="budget" onBuy={()=>buy("landing_demo_pro_budget")} trackEvent={trackProductEvent}/>
 
         <div className="landing-v13-between-hook">
           <span>Ya tenés una idea del presupuesto.</span>
@@ -2985,12 +3005,14 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section className="responsive-shell landing-v11-section landing-v12-salon-section" data-ga-section="salon_demo">
         <div className="landing-v12-salon-intro">
           <span className="landing-v11-eyebrow">Diseño del salón</span>
+          <DemoBadge/>
           <h2>Probá sentar a tus invitados.</h2>
           <p>Sentá a 40 invitados de ejemplo, marcá quién no puede compartir mesa y dejá que se ordene solo. Se abre en pantalla completa y volvés acá con un toque.</p>
         </div>
 
         <div id="landing-salon-demo" className="landing-v13-anchor">
           <LandingSeatingDemo trackEvent={trackProductEvent}/>
+          <DemoProBox module="salon" onBuy={()=>buy("landing_demo_pro_salon")} trackEvent={trackProductEvent}/>
 
           <div className="landing-v13-between-hook">
             <span>Las mesas son solo una parte.</span>
