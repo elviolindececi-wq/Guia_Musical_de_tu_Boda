@@ -2624,6 +2624,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     if(intent==="buy") buy("landing_hero_shell");
     else if(intent==="howto") window.setTimeout(()=>tutorial("landing_hero_shell"),0);
     else if(intent==="login") login("landing_hero_shell");
+    else if(intent==="budget") window.setTimeout(()=>openBudget50("landing_hero_shell"),0);
   },[]);
 
   useEffect(()=>{
