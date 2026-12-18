@@ -211,6 +211,23 @@ export function trackVirtualPageView({ view, user, demo, accessStatus }) {
   return resolved;
 }
 
+// TikTok Pixel (DCIKKRBC77UDDHDBG8B0, cargado en index.html). La compra (CompletePayment) la registra Hotmart.
+function currentPriceUsd() {
+  return Date.now() < Date.parse("2027-01-01T00:00:00-03:00") ? 27 : 37;
+}
+export function trackTikTok(event, extra = {}) {
+  try {
+    if (typeof window === "undefined" || !window.ttq || typeof window.ttq.track !== "function") return;
+    const value = currentPriceUsd();
+    window.ttq.track(event, {
+      contents: [{ content_id: "tu-boda-organizada", content_type: "product", content_name: "Tu Boda Organizada", quantity: 1, price: value }],
+      value,
+      currency: "USD",
+      ...extra,
+    });
+  } catch (e) {}
+}
+
 export function trackViewItem(section = "offer_price") {
   sendGa4Event("view_item", {
     currency: "USD",
@@ -218,6 +235,7 @@ export function trackViewItem(section = "offer_price") {
     landing_section: section,
     items: [PRODUCT_ITEM],
   });
+  trackTikTok("ViewContent");
 }
 
 export function trackBeginCheckout(source = "landing_cta") {
@@ -227,6 +245,7 @@ export function trackBeginCheckout(source = "landing_cta") {
     cta_source: source,
     items: [PRODUCT_ITEM],
   });
+  trackTikTok("InitiateCheckout");
 }
 
 export function trackGenerateLead(source = "landing_free_guide") {

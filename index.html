@@ -179,6 +179,7 @@
                 transport_type: 'beacon'
               });
             } catch (e) {}
+            try { window.ttq && window.ttq.track('InitiateCheckout', { contents: [{ content_id: 'tu-boda-organizada', content_type: 'product', content_name: 'Tu Boda Organizada', quantity: 1, price: xmas ? 27 : 37 }], value: xmas ? 27 : 37, currency: 'USD' }); } catch (e) {}
             var url = 'https://pay.hotmart.com/W106077396L?checkoutMode=10&bid=1783991520846' +
               (xmas ? '&off=hl2ic303&offDiscount=NAVIDAD2026' : '');
             var q = location.search.replace(/^\?/, '');

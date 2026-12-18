@@ -14,6 +14,7 @@ import {
   sendGa4Event,
   trackVirtualPageView,
   trackBeginCheckout,
+  trackTikTok,
   trackGenerateLead,
   trackViewItem,
   syncAnalyticsIdentity,
@@ -3812,6 +3813,7 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
       if(!response.ok) throw new Error(data?.error||"No pudimos continuar al pago.");
       try{ localStorage.setItem("ceci_purchase_email",cleanEmail); }catch(e){}
       trackProductEvent("checkout_started", {email_domain:(cleanEmail.split("@")[1]||"")});
+      trackTikTok("InitiateCheckout");
       window.location.href=buildHotmartCheckoutUrl(data.checkout_url||HOTMART_CHECKOUT_URL);
     }catch(e){ setError(e.message||"No pudimos continuar al pago."); setLoading(false); }
   };
