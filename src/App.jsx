@@ -2742,7 +2742,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       <section className="responsive-shell landing-v11-hero-wrap" data-ga-section="hero">
         <div className="landing-v11-hero">
           <div className="landing-v11-hero-copy">
-            <span className="landing-v11-kicker">✦ Un lugar para ver cómo encaja toda la boda</span>
+            <span className="landing-v11-kicker">✦ Tu planeador de bodas digital</span>
             <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
             <p>Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
             <div className="landing-v11-hero-buy">
