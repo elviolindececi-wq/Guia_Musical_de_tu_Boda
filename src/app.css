@@ -5709,3 +5709,8 @@ button.landing-v9-tool:active{
 .tbo-pro-box.is-on-dark .tbo-pro-cta{background:#2B211A;color:#F6F0E6}
 .landing-v13-taste-copy .tbo-pro-box{margin-left:0;margin-right:0}
 @media(max-width:760px){.tbo-pro-cta{width:100%;text-align:center}}
+
+/* Video del tutorial con fachada (carga YouTube recién al tocar play) */
+.landing-v11-video-facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#1C1510;cursor:pointer;display:block}
+.landing-v11-video-facade img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.landing-v11-video-facade span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(255,249,236,.94);color:#2B211A;display:grid;place-items:center;font-size:24px;padding-left:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}

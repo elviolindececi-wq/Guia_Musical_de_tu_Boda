@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { priceUSD, isXmasPromo, PRICE_FULL_USD } from "../pricing.js";
 
 const STAGES = [
   {id:"starting",emoji:"🌱",title:"Recién empezamos",copy:"Tenemos ideas, pero todavía no un plan claro."},
@@ -276,8 +277,8 @@ export default function GuidedDiscoveryModule({onBack,onBuy,onLogin,getRecommend
 
         <div className="guided-discovery-offer-highlight">
           <span>Pago único</span>
-          <strong>USD 37 · pago único</strong>
-          <span>Acceso inmediato · Sin suscripción</span>
+          <strong>USD {priceUSD()} · pago único</strong>
+          <span>{isXmasPromo()?`Antes USD ${PRICE_FULL_USD} · cupón NAVIDAD2026 hasta el 31/12 · `:""}Acceso inmediato · Sin suscripción</span>
         </div>
 
         <div className={`guided-discovery-includes${showIncludes?" is-expanded":""}`}>
@@ -290,8 +291,8 @@ export default function GuidedDiscoveryModule({onBack,onBuy,onLogin,getRecommend
         <button type="button" className="guided-discovery-secondary" onClick={()=>setShowIncludes(value=>!value)} aria-expanded={showIncludes}>
           {showIncludes?"Ver menos":"Ver todo lo que incluye"}
         </button>
-        <button type="button" className="guided-discovery-primary guided-discovery-buy" onClick={buy}>Quiero organizar mi boda · USD 37 · pago único →</button>
-        <p className="guided-discovery-trust">USD 37 · pago único · Pago seguro en Hotmart · Usá el mismo email para comprar y crear tu acceso.</p>
+        <button type="button" className="guided-discovery-primary guided-discovery-buy" onClick={buy}>Quiero organizar mi boda · USD {priceUSD()} · pago único →</button>
+        <p className="guided-discovery-trust">USD {priceUSD()} · pago único · Pago seguro en Hotmart · Usá el mismo email para comprar y crear tu acceso.</p>
         <div className="guided-discovery-offer-links">
           <button type="button" onClick={()=>setStep(4)}>Volver a la demostración</button>
           <button type="button" onClick={login}>Ya compré / Ingresar</button>

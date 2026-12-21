@@ -1,6 +1,6 @@
 /* eslint-disable */
 // @ts-nocheck
-import { useState, useEffect, useLayoutEffect, useRef, createContext, useContext, lazy, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, createContext, useContext, lazy, Suspense, startTransition } from "react";
 import { createClient } from "@supabase/supabase-js";
 // Selector de teléfono en carga diferida: no bloquea la landing (solo se usa en el modal de compra).
 const PhoneInput = lazy(() => Promise.all([
@@ -8,7 +8,9 @@ const PhoneInput = lazy(() => Promise.all([
   import("react-phone-number-input/style.css"),
 ]).then(([mod]) => mod));
 import "./app.css";
-import LandingSeatingDemo from "./modules/LandingSeatingDemo.jsx";
+// Demo de mesas de la landing en carga diferida: se descarga recién cuando la usuaria se acerca a esa sección.
+const LandingSeatingDemo = lazy(() => import("./modules/LandingSeatingDemo.jsx"));
+import { XMAS_PROMO_ENDS_AT as PROMO_ENDS_AT } from "./pricing.js";
 import { openHistoria } from "./nav.js";
 import {
   sendGa4Event,
@@ -50,7 +52,7 @@ export { supabase };
 
 const HOTMART_CHECKOUT_URL = "https://pay.hotmart.com/W106077396L?checkoutMode=10&bid=1783991520846";
 // Promo de Navidad: cupón NAVIDAD2026 (USD 27 en vez de USD 37) hasta el 31/12/2026 23:59 (UTC-3).
-const XMAS_PROMO_ENDS_AT = Date.UTC(2027,0,1,2,59,59);
+const XMAS_PROMO_ENDS_AT = PROMO_ENDS_AT;
 const XMAS_PROMO_ACTIVE = Date.now() < XMAS_PROMO_ENDS_AT;
 const XMAS_COUPON_PARAMS = {off:"hl2ic303", offDiscount:"NAVIDAD2026"};
 const PURCHASE_PRICE_FULL_USD = 37;
@@ -2558,11 +2560,60 @@ function LandingFaq({trackEvent}){
   </div>;
 }
 
+// Monta a sus hijos recién cuando están por entrar en pantalla (o cuando force=true). Libera el hilo principal al cargar la landing.
+function NearViewport({children,minHeight=420,force=false,margin="600px 0px"}){
+  const ref = useRef(null);
+  const [show,setShow] = useState(force);
+  useEffect(()=>{ if(force) setShow(true); },[force]);
+  useEffect(()=>{
+    if(show) return;
+    const el = ref.current;
+    if(!el || typeof IntersectionObserver!=="function"){ setShow(true); return; }
+    const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ io.disconnect(); startTransition(()=>setShow(true)); } },{rootMargin:margin});
+    io.observe(el);
+    return ()=>io.disconnect();
+  },[show]);
+  return <div ref={ref} style={show?undefined:{minHeight}}>{show?<Suspense fallback={<div style={{minHeight}}/>}>{children}</Suspense>:null}</div>;
+}
+
+// Video de YouTube con "fachada": muestra la miniatura y carga el reproductor recién al tocar play (YouTube pesa ~1 MB de JS).
+function LandingVideoFacade({id,title,onPlay}){
+  const [play,setPlay] = useState(false);
+  if(play) return <iframe
+    src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&autoplay=1`}
+    title={title}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerPolicy="strict-origin-when-cross-origin"
+    allowFullScreen
+  />;
+  return <button type="button" className="landing-v11-video-facade" onClick={()=>{setPlay(true);onPlay&&onPlay();}} aria-label={`Reproducir: ${title}`}>
+    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width="480" height="360"/>
+    <span aria-hidden="true">▶</span>
+  </button>;
+}
+
 function Landing({onDiscover,onLogin,onBuy,onGuide}){
   const [showMobileBar,setShowMobileBar] = useState(false);
   const [budgetPreset,setBudgetPreset] = useState({guests:120,version:0});
+  // El hero se pinta primero; el resto de la landing se monta después del primer cuadro y en modo interrumpible
+  // (startTransition), para que los toques no esperen a que React termine de dibujar secciones que están fuera de pantalla.
+  const [restReady,setRestReady] = useState(false);
+  const pendingJump = useRef(null);
+  const [buyBusy,setBuyBusy] = useState("");
+  useEffect(()=>{
+    let raf = 0, t = 0;
+    raf = requestAnimationFrame(()=>{ t = window.setTimeout(()=>startTransition(()=>setRestReady(true)),0); });
+    return ()=>{ cancelAnimationFrame(raf); window.clearTimeout(t); };
+  },[]);
+  useEffect(()=>{
+    if(!restReady || !pendingJump.current) return;
+    const fn = pendingJump.current; pendingJump.current = null;
+    window.setTimeout(fn,30);
+  },[restReady]);
+  const whenRestReady = (fn) => { if(restReady) return false; pendingJump.current = fn; setRestReady(true); return true; };
 
   const jumpToLanding = (id,source) => {
+    if(whenRestReady(()=>jumpToLanding(id,source))) return;
     trackProductEvent("landing_microhook_clicked",{source,target:id});
     window.setTimeout(()=>{
       document.getElementById(id)?.scrollIntoView({
@@ -2614,17 +2665,26 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
     }
   },[]);
   const buy = (source="landing") => {
-    trackProductEvent("organize_wedding_clicked", {source, cta_source:source});
-    trackProductEvent("buy_cta_clicked", {source, cta_source:source});
-    onBuy(source);
+    // Respuesta visual inmediata (INP): primero se pinta "Abriendo…", después se envían los eventos y se abre Hotmart.
+    // Los eventos son los mismos y en el mismo orden que antes.
+    setBuyBusy(source);
+    const run = () => {
+      trackProductEvent("organize_wedding_clicked", {source, cta_source:source});
+      trackProductEvent("buy_cta_clicked", {source, cta_source:source});
+      onBuy(source);
+    };
+    if(typeof requestAnimationFrame==="function") requestAnimationFrame(()=>window.setTimeout(run,0));
+    else run();
+    window.setTimeout(()=>setBuyBusy(""),4000);
   };
   const discover = (source="landing") => {
     trackProductEvent("guided_discovery_cta_clicked", {source});
     onDiscover();
   };
   const tutorial = (source="landing") => {
-    trackProductEvent("tutorial_cta_clicked", {source});
     const target = document.getElementById("landing-v11-tutorial");
+    if (!target && whenRestReady(()=>tutorial(source))) return;
+    trackProductEvent("tutorial_cta_clicked", {source});
     if (!target) return;
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({
@@ -2634,6 +2694,18 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
   };
   const guide = () => { trackProductEvent("free_guide_cta_clicked", {source:"landing"}); onGuide(); };
   const login = (source="landing_header") => { trackProductEvent("existing_buyer_login_clicked", {source}); onLogin(); };
+  // Toques en el título o los textos del hero (Clarity mostraba clics muertos y rage clicks ahí):
+  // en lugar de no hacer nada, resaltamos el botón de compra para que quede claro dónde tocar.
+  const heroCtaRef = useRef(null);
+  const heroTaps = useRef(0);
+  const heroTap = (e) => {
+    const t = e.target;
+    if(!t || !t.closest || t.closest("a,button,input,label")) return;
+    const cta = heroCtaRef.current;
+    if(cta){ cta.classList.remove("is-nudge"); void cta.offsetWidth; cta.classList.add("is-nudge"); }
+    heroTaps.current += 1;
+    if(heroTaps.current===1 || heroTaps.current===3) trackProductEvent("landing_hero_text_tap",{taps:heroTaps.current, element:(t.tagName||"").toLowerCase()});
+  };
 
   // Reemplaza el hero estático de index.html (pintado antes del JS) y ejecuta lo que se haya tocado mientras cargaba.
   useLayoutEffect(()=>{
@@ -2654,7 +2726,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
 
   // Funnel GA4 en la landing: profundidad de scroll (25/50/75/90%) y visibilidad por sección (1 vez por sesión)
   useEffect(()=>{
-    if(typeof window==="undefined" || typeof document==="undefined") return;
+    if(typeof window==="undefined" || typeof document==="undefined" || !restReady) return;
     const seenDepths = new Set();
     const depthMarks = [25, 50, 75, 90];
     const onScrollDepth = () => {
@@ -2699,7 +2771,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
       window.removeEventListener("scroll", onScrollDepth);
       if(observer) observer.disconnect();
     };
-  },[]);
+  },[restReady]);
 
   const painQuestions = [
     "¿Cuánto llevamos gastado de verdad?",
@@ -2722,10 +2794,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
   ];
 
   return <div className="landing-v11">
-    {XMAS_PROMO_ACTIVE&&<div className="landing-v11-xmas-bar" role="note">
-      <span>🎄 Regalo de Navidad: <b>USD 27</b> en vez de USD 37 con el código <b>NAVIDAD2026</b> · solo hasta el 31 de diciembre</span>
-      <button type="button" onClick={()=>buy("landing_navidad_bar")}>Quiero mi USD 27 →</button>
-    </div>}
+    {XMAS_PROMO_ACTIVE&&<button type="button" className="landing-v11-xmas-bar" onClick={()=>buy("landing_navidad_bar")}>🎄 Navidad: <b>USD 27</b> <s>USD 37</s> con NAVIDAD2026 hasta el 31/12 · <u>Aprovechar →</u></button>}
     <header className="landing-v11-header">
       <div className="responsive-shell landing-v11-header-inner">
         <div>
@@ -2741,14 +2810,19 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
 
     <main>
       <section className="responsive-shell landing-v11-hero-wrap" data-ga-section="hero">
-        <div className="landing-v11-hero">
+        <div className="landing-v11-hero" onClick={heroTap}>
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Tu planeador de bodas digital</span>
             <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
-            <p>Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
+            <p className="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>USD {PURCHASE_PRICE_USD} pago único</b>{XMAS_PROMO_ACTIVE&&<span> · <s>USD {PURCHASE_PRICE_FULL_USD}</s> hasta el 31/12</span>}</p>
+            <button type="button" className="tbo-hero-card" onClick={()=>tutorial("landing_hero_card")} aria-label="Ver cómo funciona Tu Boda Organizada por dentro">
+              <img src="/landing/tu-boda-organizada-screens-m.webp" alt="Pantallas de Tu Boda Organizada: inicio, checklist, presupuesto y salón" width="720" height="327" fetchPriority="high" loading="eager" decoding="async"/>
+              <span className="tbo-hero-card-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
+            </button>
+            <p className="tbo-hero-sub">Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
             <div className="landing-v11-hero-buy">
-              <button type="button" className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")}>
-                <span>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</span>
+              <button type="button" ref={heroCtaRef} className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")} aria-busy={buyBusy==="landing_hero"?"true":undefined}>
+                <span>{buyBusy==="landing_hero"?"Abriendo el pago seguro…":<>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</>}</span>
                 {XMAS_PROMO_ACTIVE&&<small>antes USD {PURCHASE_PRICE_FULL_USD} · cupón NAVIDAD2026 aplicado hasta el 31/12</small>}
               </button>
               <p className="landing-v11-hero-trust">
@@ -2776,7 +2850,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
               onClick={()=>tutorial("landing_hero_image")}
               aria-label="Ver cómo funciona Tu Boda Organizada en video"
             >
-              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" decoding="async" fetchPriority="high"/>
+              <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" decoding="async" loading="lazy"/>
               <span className="landing-v11-hero-play-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
             </button>
             <div className="landing-v11-hero-float is-budget"><ProductIcon name="budget" size={17}/><span><b>Proveedor → Pago</b><small>Presupuesto actualizado</small></span></div>
@@ -2789,6 +2863,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
       </section>
 
+      {restReady&&<>
       <section className="responsive-shell landing-v11-section landing-v16-stages-section" data-ga-section="wedding_stages">
         <LandingSectionHeading title="Tu boda paso a paso: en qué etapa estás hoy" align="center"/>
         <LandingStageAccordion onBuy={buy} trackEvent={trackProductEvent}/>
@@ -2885,14 +2960,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
         <div>
           <div className="landing-v11-video-shell">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/CoHKehTBP-Y?rel=0&modestbranding=1&playsinline=1"
-              title="Tutorial de Tu Boda Organizada"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              loading="lazy"
-              allowFullScreen
-            />
+            <LandingVideoFacade id="CoHKehTBP-Y" title="Tutorial de Tu Boda Organizada" onPlay={()=>trackProductEvent("landing_tutorial_video_play",{source:"landing_tutorial"})}/>
           </div>
           <p className="landing-v11-video-help">En el celular, podés girarlo en horizontal y usar pantalla completa.</p>
           <div className="landing-v11-tutorial-cta landing-v11-tutorial-offer">
@@ -2922,7 +2990,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
             copy="Elegí un ejemplo y seguí el recorrido de una decisión dentro del sistema."
             align="center"
           />
-          <LandingConnectionDemo trackEvent={trackProductEvent}/>
+          <NearViewport minHeight={520}><LandingConnectionDemo trackEvent={trackProductEvent}/></NearViewport>
         </div>
       </section>
 
@@ -2953,12 +3021,12 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
 
       <section id="landing-budget-calculator" className="responsive-shell landing-v11-section" data-ga-section="budget_calculator">
         <div className="tbo-demo-badge-row"><DemoBadge/></div>
-        <LandingBudgetCalculator
+        <NearViewport minHeight={640} force={budgetPreset.version>0}><LandingBudgetCalculator
           onBuy={()=>buy("landing_calculator")}
           onGuide={guide}
           trackEvent={trackProductEvent}
           preset={budgetPreset}
-        />
+        /></NearViewport>
         <DemoProBox module="budget" onBuy={()=>buy("landing_demo_pro_budget")} trackEvent={trackProductEvent}/>
 
         <div className="landing-v13-between-hook">
@@ -3012,7 +3080,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
         </div>
 
         <div id="landing-salon-demo" className="landing-v13-anchor">
-          <LandingSeatingDemo trackEvent={trackProductEvent}/>
+          <NearViewport minHeight={560}><LandingSeatingDemo trackEvent={trackProductEvent}/></NearViewport>
           <DemoProBox module="salon" onBuy={()=>buy("landing_demo_pro_salon")} trackEvent={trackProductEvent}/>
 
           <div className="landing-v13-between-hook">
@@ -3236,6 +3304,7 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           </div>
         </div>
       </section>
+      </>}
     </main>
 
     <footer className="landing-v11-footer">

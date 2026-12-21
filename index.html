@@ -9,7 +9,63 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&display=swap" /></noscript>
-  <link rel="preload" as="image" href="/landing/tu-boda-organizada-screens.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="/landing/tu-boda-organizada-screens-m.webp" media="(max-width: 760px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/landing/tu-boda-organizada-screens.webp" media="(min-width: 761px)" fetchpriority="high" />
+  <!-- CSS crítico del hero (pinta antes de que llegue la hoja principal). Lo usan el hero estático y el de React. -->
+  <style id="tbo-critical">
+    @font-face{font-family:'Butler';src:url(/fonts/butler/Butler-Free-Rmn.woff2) format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:'Butler';src:url(/fonts/butler/Butler-Free-Med.woff2) format('woff2');font-weight:500 800;font-display:swap}
+    html{background:#F5EFE0;-webkit-text-size-adjust:100%}
+    body{margin:0;background:#F5EFE0;color:#1A1A14;-webkit-font-smoothing:antialiased}
+    #tbo-shell{position:absolute;top:0;left:0;right:0;z-index:60}
+    @media (min-width:761px){html:not(.tbo-css) #tbo-shell{visibility:hidden}}
+    html .landing-v11 .landing-v11-xmas-bar{display:block;width:100%;margin:0;border:0;border-radius:0;padding:9px 16px;background:#9B3B2F;color:#F6F0E6;font:500 13px/1.35 Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    html .landing-v11 .landing-v11-xmas-bar b{color:#F1D58A;font-weight:800}
+    html .landing-v11 .landing-v11-xmas-bar s{opacity:.75}
+    html .landing-v11 .landing-v11-xmas-bar u{font-weight:700;text-underline-offset:3px;white-space:nowrap}
+    html .landing-v11 .tbo-hero-offer,html .landing-v11 .tbo-hero-card{display:none}
+    @keyframes tboNudge{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(155,59,47,.55)}35%{transform:scale(1.035)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(155,59,47,0)}}
+    html .landing-v11 .landing-v11-hero-cta.is-nudge{animation:tboNudge .8s ease-out}
+    @media (prefers-reduced-motion:reduce){html .landing-v11 .landing-v11-hero-cta.is-nudge{animation:none;outline:3px solid #9B3B2F;outline-offset:3px}}
+    @media (max-width:760px){
+      html{font-size:17px}
+      html .landing-v11{background:#F6F0E6;color:#2B211A;font-family:Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+      html .landing-v11 .landing-v11-xmas-bar{padding:7px 12px;font-size:12px}
+      html .landing-v11 .landing-v11-header{position:sticky;top:0;z-index:100;margin:0;border-bottom:1px solid rgba(43,33,26,.12);background:rgba(248,243,233,.97)}
+      html .landing-v11 .landing-v11-header-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;max-width:none;margin:0;padding:0 16px;box-sizing:border-box}
+      html .landing-v11 .brand-logo{margin:0;font-family:'Cinzel',Georgia,serif;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#4A5E3A;line-height:1.3}
+      html .landing-v11 .landing-v11-brand-sub{display:none}
+      html .landing-v11 .landing-v11-header-actions{display:flex;align-items:center;gap:4px}
+      html .landing-v11 .landing-v11-header-demo{display:none}
+      html .landing-v11 .landing-v11-login{min-height:40px;padding:8px 2px;border:0;background:transparent;color:#2B211A;font:700 12px/1.2 Poppins,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+      html .landing-v11 .landing-v11-hero-wrap{margin:0;padding:0;max-width:none;width:auto}
+      html .landing-v11 .landing-v11-hero{display:block;margin:0;padding:14px 18px 22px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#FFFDF8 0%,#F6F0E6 100%);overflow:visible}
+      html .landing-v11 .landing-v11-hero::before{display:none}
+      html .landing-v11 .landing-v11-hero-copy{display:flex;flex-direction:column;position:relative;z-index:1}
+      html .landing-v11 .landing-v11-hero .landing-v11-kicker{order:1;display:inline-flex;align-self:flex-start;align-items:center;margin:0 0 9px;padding:4px 10px;border:1px solid rgba(43,33,26,.18);border-radius:999px;background:rgba(43,33,26,.05);color:#2B211A;font:750 10px/1.35 Poppins,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+      html .landing-v11 .landing-v11-hero h1{order:2;max-width:none;margin:0 0 9px;color:#2B211A;font-family:'Butler',Georgia,serif;font-size:clamp(26px,8vw,33px);font-weight:600;line-height:1.03;letter-spacing:-.03em;text-wrap:balance}
+      html .landing-v11 .landing-v11-hero h1 em{color:#6B4D2C;font-style:italic;font-weight:500}
+      html .landing-v11 .tbo-hero-offer{order:3;display:block;margin:0 0 12px;color:rgba(43,33,26,.78);font:500 13px/1.4 Poppins,system-ui,sans-serif}
+      html .landing-v11 .tbo-hero-offer b{color:#2B211A;font-weight:800}
+      html .landing-v11 .tbo-hero-card{order:4;display:block;position:relative;width:100%;height:clamp(118px,36vw,168px);margin:0 0 14px;padding:0;border:1px solid rgba(176,138,90,.38);border-radius:16px;overflow:hidden;background:#FFFDF8;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 26px rgba(43,33,26,.1)}
+      html .landing-v11 .tbo-hero-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+      html .landing-v11 .tbo-hero-card-pill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(43,33,26,.88);color:#F6F0E6;font:700 12px/1.2 Poppins,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+      html .landing-v11 .tbo-hero-card-pill i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#D9BF98;color:#2B211A;font-size:9px;font-style:normal}
+      html .landing-v11 .tbo-hero-card:active{transform:scale(.985)}
+      html .landing-v11 .landing-v11-hero-buy{order:5;display:grid;gap:8px;max-width:none;margin:0}
+      html .landing-v11 .landing-v11-hero-copy>p.tbo-hero-sub{order:6;max-width:none;margin:14px 0 0;color:rgba(43,33,26,.68);font:400 13.5px/1.5 Poppins,system-ui,sans-serif}
+      html .landing-v11 .landing-v11-hero-cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:58px;margin:0;padding:10px 18px;border:1px solid #2B211A;border-radius:999px;background:#2B211A;color:#FFF9EC;font:800 16px/1.2 Poppins,system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 24px rgba(43,33,26,.22)}
+      html .landing-v11 .landing-v11-hero-cta>small{font-size:10.5px;font-weight:600;letter-spacing:.01em;color:rgba(255,249,236,.82);text-wrap:balance}
+      html .landing-v11 .landing-v11-hero-cta[aria-busy="true"]{opacity:.85}
+      html .landing-v11 .landing-v11-hero-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;margin:0;color:#3D2F25;font:700 12px/1.35 Poppins,system-ui,sans-serif}
+      html .landing-v11 .landing-v11-hero-trust-dot{display:none}
+      html .landing-v11 .landing-v11-hero-nocard{display:block;padding:9px 12px;border:1px solid rgba(43,33,26,.22);border-radius:12px;background:rgba(43,33,26,.05);color:rgba(43,33,26,.72);font:400 12px/1.4 Poppins,system-ui,sans-serif;text-align:center;text-decoration:none}
+      html .landing-v11 .landing-v11-hero-nocard b{color:#3D2F25;text-decoration:underline;text-underline-offset:3px}
+      html .landing-v11 .landing-v11-checkout-note{margin:0;color:rgba(43,33,26,.55);font:400 11px/1.45 Poppins,system-ui,sans-serif;text-align:center}
+      html .landing-v11 .landing-v11-hero-howto{justify-self:center;min-height:40px;padding:4px 8px;border:0;background:none;color:rgba(43,33,26,.78);font:400 13px/1.3 Poppins,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+      html .landing-v11 .landing-v11-hero .landing-v11-brand-line,html .landing-v11 .landing-v11-hero-visual{display:none}
+    }
+  </style>
 
   <!-- Google Analytics 4 (Tu Boda Organizada · App & Landing) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-97451T2R00"></script>
@@ -80,10 +136,7 @@
     <!-- Hero estático: se pinta antes de que cargue el JS (mejora LCP en navegadores internos de Instagram/TikTok).
          React lo reemplaza apenas monta la landing. Solo se muestra en "/" a visitantes sin sesión. -->
     <div id="tbo-shell" class="landing-v11" hidden>
-      <div class="landing-v11-xmas-bar" role="note" data-xmas>
-        <span>🎄 Regalo de Navidad: <b>USD 27</b> en vez de USD 37 con el código <b>NAVIDAD2026</b> · solo hasta el 31 de diciembre</span>
-        <button type="button" data-shell-intent="buy">Quiero mi USD 27 →</button>
-      </div>
+      <button type="button" class="landing-v11-xmas-bar" data-xmas data-shell-intent="buy">🎄 Navidad: <b>USD 27</b> <s>USD 37</s> con NAVIDAD2026 hasta el 31/12 · <u>Aprovechar →</u></button>
       <header class="landing-v11-header">
         <div class="responsive-shell landing-v11-header-inner">
           <div>
@@ -102,7 +155,12 @@
             <div class="landing-v11-hero-copy">
               <span class="landing-v11-kicker">✦ Tu planeador de bodas digital</span>
               <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
-              <p>Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
+              <p class="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>USD <span data-shell-price>27</span> pago único</b><span data-xmas> · <s>USD 37</s> hasta el 31/12</span></p>
+              <button type="button" class="tbo-hero-card" data-shell-intent="howto" aria-label="Ver cómo funciona Tu Boda Organizada por dentro">
+                <img src="/landing/tu-boda-organizada-screens-m.webp" alt="Pantallas de Tu Boda Organizada: inicio, checklist, presupuesto y salón" width="720" height="327" fetchpriority="high" loading="eager" decoding="async" />
+                <span class="tbo-hero-card-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
+              </button>
+              <p class="tbo-hero-sub">Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
               <div class="landing-v11-hero-buy">
                 <button type="button" class="landing-v11-primary landing-v11-hero-cta" data-shell-intent="buy">
                   <span>Organizar mi boda · USD <span data-shell-price>27</span> →</span>
@@ -121,7 +179,7 @@
             </div>
             <div class="landing-v11-hero-visual">
               <div class="landing-v11-hero-image-frame">
-                <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" fetchpriority="high" />
+                <img src="/landing/tu-boda-organizada-screens.webp" alt="Pantallas de Tu Boda Organizada mostrando inicio, checklist, presupuesto y diseño del salón" width="930" height="650" loading="lazy" />
               </div>
               <!-- Mismo botón que el Hero de React, para que la imagen quede en la misma posición al hacer el cambio. -->
               <button type="button" class="landing-v11-hero-explore landing-v13-hook-button" data-shell-intent="budget">
@@ -154,7 +212,7 @@
         if (!xmas) {
           var xs = el.querySelectorAll('[data-xmas]');
           for (var j = 0; j < xs.length; j++) xs[j].parentNode.removeChild(xs[j]);
-          el.querySelector('[data-shell-price]').textContent = '37';
+          var ps = el.querySelectorAll('[data-shell-price]'); for (var k = 0; k < ps.length; k++) ps[k].textContent = '37';
           el.querySelector('[data-shell-discount]').textContent = 'precio';
         }
         el.hidden = false;
@@ -162,7 +220,15 @@
         // (con todo el tracking). Si React tarda demasiado, vamos directo al checkout de Hotmart.
         el.addEventListener('click', function(e){
           var t = e.target.closest && e.target.closest('[data-shell-intent]');
-          if (!t) return;
+          if (!t) {
+            // Toques en el título o los textos del hero: en vez de un clic muerto, resaltamos el botón de compra.
+            if (e.target.closest && e.target.closest('.landing-v11-hero') && !e.target.closest('a,button')) {
+              var cta = el.querySelector('.landing-v11-hero-cta');
+              if (cta) { cta.classList.remove('is-nudge'); void cta.offsetWidth; cta.classList.add('is-nudge'); }
+              window.__tboShellNudges = (window.__tboShellNudges || 0) + 1;
+            }
+            return;
+          }
           e.preventDefault();
           var intent = t.getAttribute('data-shell-intent');
           window.__tboShellIntent = intent;

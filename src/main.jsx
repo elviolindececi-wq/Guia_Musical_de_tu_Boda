@@ -38,10 +38,22 @@ function Root() {
   </>
 }
 
-createRoot(document.getElementById('root')).render(
+// Con la hoja principal en carga no bloqueante (ver vite.config.js), esperamos a que esté lista antes de montar
+// para que la app nunca aparezca sin estilos. En desarrollo (sin el link diferido) monta enseguida.
+function cssReady() {
+  const link = document.getElementById('tbo-main-css')
+  if (!link || link.rel === 'stylesheet' || document.documentElement.classList.contains('tbo-css')) return Promise.resolve()
+  return new Promise((resolve) => {
+    window.__tboCssDone = resolve
+    link.addEventListener('error', resolve, { once: true })
+    setTimeout(resolve, 8000)
+  })
+}
+
+cssReady().then(() => createRoot(document.getElementById('root')).render(
   <StrictMode>
     {isAdminRoute
       ? <Suspense fallback={null}><AdminPanel /></Suspense>
       : <Root />}
   </StrictMode>,
-)
+))
