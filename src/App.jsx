@@ -2592,7 +2592,7 @@ function LandingVideoFacade({id,title,onPlay}){
   </button>;
 }
 
-function Landing({onDiscover,onLogin,onBuy,onGuide}){
+function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
   const [showMobileBar,setShowMobileBar] = useState(false);
   const [budgetPreset,setBudgetPreset] = useState({guests:120,version:0});
   // El hero se pinta primero; el resto de la landing se monta después del primer cuadro y en modo interrumpible
@@ -2814,15 +2814,18 @@ function Landing({onDiscover,onLogin,onBuy,onGuide}){
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Tu planeador de bodas digital</span>
             <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
-            <p className="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>USD {PURCHASE_PRICE_USD} pago único</b>{XMAS_PROMO_ACTIVE&&<span> · <s>USD {PURCHASE_PRICE_FULL_USD}</s> hasta el 31/12</span>}</p>
+            <p className="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>15 días gratis sin tarjeta</b> · luego <b>USD {PURCHASE_PRICE_USD} pago único</b>{XMAS_PROMO_ACTIVE&&<span> · <s>USD {PURCHASE_PRICE_FULL_USD}</s> hasta el 31/12</span>}</p>
             <button type="button" className="tbo-hero-card" onClick={()=>tutorial("landing_hero_card")} aria-label="Ver cómo funciona Tu Boda Organizada por dentro">
               <img src="/landing/tu-boda-organizada-screens-m.webp" alt="Pantallas de Tu Boda Organizada: inicio, checklist, presupuesto y salón" width="720" height="327" fetchPriority="high" loading="eager" decoding="async"/>
               <span className="tbo-hero-card-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
             </button>
             <p className="tbo-hero-sub">Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
             <div className="landing-v11-hero-buy">
-              <button type="button" ref={heroCtaRef} className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")} aria-busy={buyBusy==="landing_hero"?"true":undefined}>
-                <span>{buyBusy==="landing_hero"?"Abriendo el pago seguro…":<>Organizar mi boda · USD {PURCHASE_PRICE_USD} →</>}</span>
+              <button type="button" className="landing-v11-primary landing-v11-hero-cta" onClick={()=>onStartTrial?onStartTrial("landing_hero"):login("landing_hero")} style={{background:"#4A5E3A",borderColor:"#4A5E3A"}}>
+                <span>Probar 15 días gratis (sin tarjeta) →</span>
+              </button>
+              <button type="button" ref={heroCtaRef} className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")} aria-busy={buyBusy==="landing_hero"?"true":undefined} style={{marginTop:10}}>
+                <span>{buyBusy==="landing_hero"?"Abriendo el pago seguro…":<>Comprar acceso full · USD {PURCHASE_PRICE_USD} →</>}</span>
                 {XMAS_PROMO_ACTIVE&&<small>antes USD {PURCHASE_PRICE_FULL_USD} · cupón NAVIDAD2026 aplicado hasta el 31/12</small>}
               </button>
               <p className="landing-v11-hero-trust">
@@ -4113,7 +4116,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
       {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("forgot");}} style={{background:"transparent",border:"none",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".9rem",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:3,marginTop:14}}>Olvidé mi contraseña</button>}
 
       <div style={{marginTop:18,paddingTop:16,borderTop:"1px solid rgba(201,169,110,.18)",display:"flex",flexDirection:"column",gap:9}}>
-        {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("signup");}} style={{width:"100%",minHeight:52,border:"1.5px solid rgba(74,94,58,.48)",borderRadius:999,background:"rgba(74,94,58,.06)",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".94rem",fontWeight:800,cursor:"pointer"}}>Es mi primera vez: activar acceso →</button>}
+        {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("signup");}} style={{width:"100%",minHeight:52,border:"1.5px solid rgba(74,94,58,.48)",borderRadius:999,background:"rgba(74,94,58,.06)",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".94rem",fontWeight:800,cursor:"pointer"}}>Es mi primera vez: probar 15 días gratis →</button>}
         {mode==="signup"&&<button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Ya activé mi acceso</button>}
         {mode==="forgot"&&<><button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Volver a ingresar</button><button type="button" onClick={()=>{clean();setEmail("");}} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:"rgba(26,26,20,.55)",textDecoration:"underline",cursor:"pointer",padding:6}}>Usar otro email</button></>}
       </div>
@@ -15329,7 +15332,7 @@ export default function App(){
   /></Suspense>);
 
   if(!user){
-    if(view==="landing") return decorate(<Landing onDiscover={()=>setView("guided-discovery")} onLogin={()=>openAuth("login")} onBuy={goDirectCheckout} onGuide={()=>setGuideOpen(true)}/>);
+    if(view==="landing") return decorate(<Landing onDiscover={()=>setView("guided-discovery")} onLogin={()=>openAuth("login")} onStartTrial={()=>openAuth("signup")} onBuy={goDirectCheckout} onGuide={()=>setGuideOpen(true)}/>);
     return decorate(<AuthScreen
       initialMode={authInitialMode}
       initialError={authNotice}
