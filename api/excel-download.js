@@ -165,7 +165,9 @@ async function validatePaidAccess(
   return {
     ok:
       response.ok &&
-      payload?.has_access === true,
+      payload?.has_access === true &&
+      payload?.can_download !== false &&
+      payload?.is_trial !== true,
 
     status: response.status,
     payload,
@@ -238,8 +240,9 @@ module.exports = async function handler(req, res) {
       );
 
       return res.status(403).json({
-        error:
-          "No encontramos una compra activa para esta cuenta.",
+        error: accessResult.payload?.is_trial
+          ? "Las descargas de Excel se habilitan al activar tu acceso definitivo."
+          : "No encontramos una compra activa para esta cuenta.",
       });
     }
 

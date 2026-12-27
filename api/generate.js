@@ -1,15 +1,6 @@
 // api/generate.js
 const https = require('https');
-const { createClient } = require('@supabase/supabase-js');
-
-const PRODUCT_CODE = process.env.HOTMART_PRODUCT_CODE || 'W106077396L';
-
-function getAdminClient() {
-  const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceRole) throw new Error('Faltan VITE_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.');
-  return createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } });
-}
+const { getAdminClient, evaluateUserAccess } = require('./_access-helper');
 
 async function requireProductAccess(req) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
@@ -20,32 +11,16 @@ async function requireProductAccess(req) {
   const user = authData?.user;
   if (authError || !user) return { ok: false, status: 401, message: 'La sesión no es válida.' };
 
-  const email = String(user.email || '').toLowerCase().trim();
-  const activeStatuses = ['active', 'legacy'];
-
-  let { data, error } = await admin
-    .from('access_entitlements')
-    .select('id')
-    .eq('product_code', PRODUCT_CODE)
-    .eq('user_id', user.id)
-    .in('status', activeStatuses)
-    .limit(1);
-
-  if (error) throw error;
-
-  if (!data?.length && email) {
-    const byEmail = await admin
-      .from('access_entitlements')
-      .select('id')
-      .eq('product_code', PRODUCT_CODE)
-      .ilike('email', email)
-      .in('status', activeStatuses)
-      .limit(1);
-    if (byEmail.error) throw byEmail.error;
-    data = byEmail.data;
+  const access = await evaluateUserAccess(admin, user);
+  if (!access.has_access) {
+    return {
+      ok: false,
+      status: 403,
+      message: access.trial_expired
+        ? 'Tu prueba gratis de 15 días terminó. Activá tu acceso definitivo para seguir generando.'
+        : 'La compra todavía no está habilitada para esta cuenta.',
+    };
   }
-
-  if (!data?.length) return { ok: false, status: 403, message: 'La compra todavía no está habilitada para esta cuenta.' };
 
   return { ok: true, user };
 }

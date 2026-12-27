@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { sendFullAccessReadyEmail } = require('./_email-helper');
 
 const PRODUCT_CODE = process.env.HOTMART_PRODUCT_CODE || 'W106077396L';
 
@@ -83,6 +84,11 @@ module.exports = async function handler(req, res) {
         .eq('product_code', PRODUCT_CODE)
         .ilike('email', email)
         .in('status', ['new', 'checkout_started']);
+
+      await sendFullAccessReadyEmail({
+        to: email,
+        name: buyer.name || '',
+      });
     }
 
     return res.status(200).json({ ok: true, entitlement: saved });

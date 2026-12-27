@@ -3927,21 +3927,59 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
   </div>;
 }
 
-function LockedAccessScreen({email,onBuy,onLogout,onCreateAccess}){
+function TrialTermsModal({open,onClose}){
+  if(!open) return null;
+  return <div role="dialog" aria-modal="true" aria-labelledby="trial-terms-title" onClick={onClose} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(26,26,20,.58)",display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+    <div onClick={e=>e.stopPropagation()} style={{width:"min(100%,560px)",maxHeight:"86dvh",overflowY:"auto",background:"#FFFDF8",border:"1px solid rgba(201,169,110,.45)",borderRadius:20,padding:"26px 24px",boxShadow:"0 24px 60px rgba(0,0,0,.22)",textAlign:"left",color:"#1A1A14"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:12}}>
+        <h2 id="trial-terms-title" style={{fontFamily:"'Playfair Display',serif",fontSize:"1.45rem",margin:0}}>Bases y condiciones de la prueba gratuita</h2>
+        <button type="button" onClick={onClose} aria-label="Cerrar" style={{width:32,height:32,borderRadius:999,border:"1px solid rgba(74,94,58,.2)",background:"transparent",fontSize:"1.1rem",cursor:"pointer"}}>×</button>
+      </div>
+      <div style={{fontFamily:"'Lora',serif",fontSize:".9rem",lineHeight:1.6,color:"rgba(26,26,20,.82)",display:"flex",flexDirection:"column",gap:10}}>
+        <p style={{margin:0}}><strong>1. Duración y sin cobros automáticos:</strong> La prueba gratuita dura <strong>15 días corridos</strong> desde la creación de tu cuenta. No solicitamos tarjeta de crédito ni realizamos cobros automáticos al finalizar el período.</p>
+        <p style={{margin:0}}><strong>2. Qué incluye la prueba:</strong> Durante los 15 días podés usar la plataforma web interactiva (invitados, mesas, presupuesto, checklist, timeline y guía musical). Las descargas de la Guía Completa en PDF y las 9 plantillas Excel se habilitan al activar el acceso definitivo.</p>
+        <p style={{margin:0}}><strong>3. Fin de la prueba y conservación de datos:</strong> Al cumplirse los 15 días, al abrir la app verás la opción de activar tu acceso definitivo por <strong>{PURCHASE_PRICE_LABEL}</strong> (pago único en Hotmart). Conservamos los datos cargados de tu boda por al menos 90 días para que no pierdas tu avance si decidís activar después.</p>
+        <p style={{margin:0}}><strong>4. Usuarios actuales y compras previas:</strong> Quienes ya adquirieron el acceso o contaban con cuenta previa mantienen su acceso completo permanente sin cambios.</p>
+        <p style={{margin:0}}><strong>5. Uso personal y reembolso:</strong> El acceso es personal para la organización de tu boda (prohibida su reventa o distribución). Las compras realizadas por Hotmart cuentan con la garantía de reembolso vigente en la plataforma.</p>
+      </div>
+      <button type="button" className="pbtn" onClick={onClose} style={{width:"100%",marginTop:18}}>Entendido</button>
+    </div>
+  </div>;
+}
+
+function TrialBanner({daysRemaining,onBuy,onOpenTerms}){
+  const label = daysRemaining===1 ? "Último día de prueba gratis" : `Prueba gratis · Te quedan ${daysRemaining} días`;
+  return <div className="no-print" style={{background:"linear-gradient(90deg, rgba(217,184,111,.22), rgba(74,94,58,.12))",borderBottom:"1px solid rgba(201,169,110,.38)",padding:"9px 14px",display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"center",gap:"8px 14px",fontFamily:"'Lora',serif",fontSize:".83rem",color:"#1A1A14"}}>
+    <span>⏳ <strong>{label}</strong> · Descargas PDF/Excel al activar</span>
+    <button type="button" onClick={onBuy} style={{border:"none",borderRadius:999,background:"#4A5E3A",color:"#FFFDF8",padding:"5px 13px",fontFamily:"'Lora',serif",fontSize:".78rem",fontWeight:700,cursor:"pointer"}}>Activar acceso full · {PURCHASE_PRICE_LABEL} →</button>
+    <button type="button" onClick={onOpenTerms} style={{border:"none",background:"transparent",color:"rgba(26,26,20,.62)",textDecoration:"underline",fontFamily:"'Lora',serif",fontSize:".76rem",cursor:"pointer",padding:0}}>Bases y condiciones</button>
+  </div>;
+}
+
+function LockedAccessScreen({email,onBuy,onLogout,onCreateAccess,trialExpired=false,onOpenTerms}){
   return <div style={{minHeight:"100svh",display:"flex",alignItems:"center",justifyContent:"center",padding:"clamp(18px,4vw,42px)"}}>
     <div className="fu auth-card" style={{textAlign:"center"}}>
       <div className="brand-logo" style={{marginBottom:14}}>El Violín de Ceci</div>
-      <h1 className="brand-title" style={{fontSize:"clamp(1.8rem,6vw,2.35rem)",margin:"0 0 10px"}}>Tu cuenta todavía no está habilitada</h1>
-      <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 22px"}}>No encontramos una compra aprobada para <strong>{email}</strong>. Si acabás de pagar, esperá la confirmación de Hotmart y volvé a entrar con el mismo email.</p>
-      <button className="pbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>Comprar el acceso · {PURCHASE_PRICE_LABEL} →</button>
+      <h1 className="brand-title" style={{fontSize:"clamp(1.8rem,6vw,2.35rem)",margin:"0 0 10px"}}>
+        {trialExpired ? "Tu prueba gratis de 15 días terminó" : "Tu cuenta todavía no está habilitada"}
+      </h1>
+      <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 22px"}}>
+        {trialExpired
+          ? <>Todo lo que cargaste de tu boda sigue guardado para <strong>{email}</strong>. Activá tu acceso definitivo para seguir organizando y descargar la guía completa y los 9 Excel.</>
+          : <>No encontramos una compra aprobada para <strong>{email}</strong>. Si acabás de pagar, esperá la confirmación de Hotmart y volvé a entrar con el mismo email.</>}
+      </p>
+      <button className="pbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>
+        {trialExpired ? `Activar acceso full · ${PURCHASE_PRICE_LABEL} →` : `Comprar el acceso · ${PURCHASE_PRICE_LABEL} →`}
+      </button>
       <button className="gbtn" onClick={onCreateAccess} style={{width:"100%",marginBottom:10}}>Usar otro email</button>
+      {onOpenTerms&&<button type="button" onClick={onOpenTerms} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",fontSize:".8rem",color:DIM,textDecoration:"underline",cursor:"pointer",marginBottom:8}}>Ver bases y condiciones</button>}
       <NoCardWhatsApp placement="locked_screen" compact/>
       <button onClick={onLogout} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:DIM,textDecoration:"underline",cursor:"pointer",padding:8}}>Cerrar sesión</button>
     </div>
   </div>;
 }
 
-function AuthScreen({ initialMode="login", initialError="", initialEmail="", onPasswordUpdated, onTryFree, onBuy, onBack }={}){
+function AuthScreen({ initialMode="login", initialError="", initialEmail="", onPasswordUpdated, onTryFree, onBuy, onBack, onOpenTerms }={}){
   const [mode,setMode]=useState(initialMode);
   const [email,setEmail]=useState(initialEmail||"");
   const [password,setPassword]=useState("");
@@ -4038,8 +4076,8 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
     if(mode==="update") return updatePassword();
   };
 
-  const title = mode==="signup" ? "Activar mi acceso" : mode==="forgot" ? "Recuperar contraseña" : mode==="update" ? "Crear nueva contraseña" : "Ingresá a tu compra";
-  const subtitle = mode==="signup" ? "Creá tu contraseña con el mismo email que utilizaste al comprar en Hotmart." : mode==="forgot" ? "Te enviaremos un enlace para que puedas volver a ingresar." : mode==="update" ? "Definí una nueva contraseña para recuperar tu cuenta." : "Usá el mismo email y la contraseña que elegiste al activar tu acceso.";
+  const title = mode==="signup" ? "Empezá tus 15 días gratis" : mode==="forgot" ? "Recuperar contraseña" : mode==="update" ? "Crear nueva contraseña" : "Ingresá a tu cuenta";
+  const subtitle = mode==="signup" ? "Creá tu contraseña sin tarjeta y organizá tu boda hoy. Si ya compraste en Hotmart, usá el mismo email." : mode==="forgot" ? "Te enviaremos un enlace para que puedas volver a ingresar." : mode==="update" ? "Definí una nueva contraseña para recuperar tu cuenta." : "Usá el mismo email y la contraseña que elegiste al registrarte.";
 
   return <div className="auth-floral-bg" style={{minHeight:"100svh",display:"flex",alignItems:"center",justifyContent:"center",padding:"clamp(18px,4vw,42px)"}}>
     <div className="fu auth-card" onKeyDown={e=>{if(e.key==="Enter"&&e.target?.tagName!=="BUTTON")submitCurrent();}} style={{textAlign:"center",position:"relative",zIndex:1}}>
@@ -4068,7 +4106,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
       {msg&&<p role="status" style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"#31512C",background:"rgba(74,94,58,.08)",borderRadius:10,padding:"10px 12px",lineHeight:1.5,margin:"0 0 12px"}}>{msg}</p>}
 
       {mode==="login"&&<button className="pbtn" disabled={loading} onClick={signIn} style={{width:"100%"}}>{loading?"Ingresando...":"Ingresar a mi cuenta →"}</button>}
-      {mode==="signup"&&<button className="pbtn" disabled={loading} onClick={signUp} style={{width:"100%"}}>{loading?"Activando...":"Activar mi acceso →"}</button>}
+      {mode==="signup"&&<button className="pbtn" disabled={loading} onClick={signUp} style={{width:"100%"}}>{loading?"Creando cuenta...":"Comenzar 15 días gratis →"}</button>}
       {mode==="forgot"&&<button className="pbtn" disabled={loading} onClick={forgot} style={{width:"100%"}}>{loading?"Enviando...":"Enviar enlace de recuperación →"}</button>}
       {mode==="update"&&<button className="pbtn" disabled={loading} onClick={updatePassword} style={{width:"100%"}}>{loading?"Guardando...":"Guardar nueva contraseña →"}</button>}
 
@@ -4085,7 +4123,10 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
         <button type="button" className="gbtn" onClick={onTryFree} style={{width:"100%"}}>Explorar la plataforma</button>
       </div>}
 
-      {mode==="signup"&&<p style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.45,color:"rgba(26,26,20,.45)",margin:"14px 0 0"}}>La app verificará automáticamente que exista una compra aprobada para este email.</p>}
+      {mode==="signup"&&<p style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.45,color:"rgba(26,26,20,.55)",margin:"14px 0 0"}}>
+        15 días gratis sin tarjeta ni cobros automáticos. Si ya compraste, se vincula tu acceso completo.{" "}
+        {onOpenTerms&&<button type="button" onClick={onOpenTerms} style={{background:"transparent",border:"none",padding:0,color:"#4A5E3A",textDecoration:"underline",fontFamily:"inherit",fontSize:"inherit",cursor:"pointer"}}>Ver bases y condiciones</button>}
+      </p>}
       {onBuy&&<div className="auth-purchase-cta">
         <span><strong>Acceso completo · {PURCHASE_PRICE_LABEL}</strong><small>Acceso inmediato · sin suscripción</small></span>
         <button type="button" onClick={onBuy}>Organizar mi boda →</button>
@@ -14453,6 +14494,8 @@ export default function App(){
   const [recoveryMode,setRecoveryMode]=useState(false);
   const [authNotice,setAuthNotice]=useState("");
   const [accessStatus,setAccessStatus]=useState("idle");
+  const [accessInfo,setAccessInfo]=useState({isTrial:false,daysRemaining:null,trialEndsAt:null,trialExpired:false,canDownload:true});
+  const [termsOpen,setTermsOpen]=useState(false);
   const [purchaseOpen,setPurchaseOpen]=useState(false);
   const [demoChanged,setDemoChanged]=useState(false);
   const [guideOpen,setGuideOpen]=useState(false);
@@ -14621,6 +14664,22 @@ export default function App(){
         const payload=await response.json();
         if(!alive) return;
         const granted=response.ok&&payload?.has_access;
+        setAccessInfo({
+          isTrial: !!payload?.is_trial,
+          daysRemaining: payload?.days_remaining ?? null,
+          trialEndsAt: payload?.trial_ends_at ?? null,
+          trialExpired: !!payload?.trial_expired,
+          canDownload: payload?.can_download !== false,
+        });
+        if(granted && payload?.is_trial && user?.id){
+          const welcomeSentKey=`tbo_trial_welcome_sent:${user.id}`;
+          try{
+            if(localStorage.getItem(welcomeSentKey)!=="1"){
+              localStorage.setItem(welcomeSentKey,"1");
+              fetch("/api/trial-welcome",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
+            }
+          }catch(e){}
+        }
         if(granted){
           // Recupera únicamente las respuestas del test hechas antes de comprar.
           // Los módulos premium nunca se guardan ni se ejecutan en modo demo.
@@ -14647,7 +14706,7 @@ export default function App(){
   // validada ingresa en este dispositivo. La guía queda disponible después
   // de forma permanente dentro de “Guía para novios”.
   useEffect(()=>{
-    if(!user || isDemoUser(user) || accessStatus!=="granted"){
+    if(!user || isDemoUser(user) || accessStatus!=="granted" || accessInfo.isTrial){
       setFullGuideWelcomeOpen(false);
       return;
     }
@@ -15203,10 +15262,11 @@ export default function App(){
   const excelTemplateIds = EXCEL_TEMPLATES_BY_VIEW[view] || [];
   const showExcelAccess = !!user && excelTemplateIds.length>0 && (demo || accessStatus==="granted");
   const excelPanel = showExcelAccess
-    ? <ExcelAccessPanel key={`excel-${view}-${demo?"demo":"paid"}`} templateIds={excelTemplateIds} isDemo={demo} withNav={showNav} onRequestPurchase={()=>setPurchaseOpen(true)} source={`view_${view}`}/>
+    ? <ExcelAccessPanel key={`excel-${view}-${demo||accessInfo.isTrial?"demo":"paid"}`} templateIds={excelTemplateIds} isDemo={demo || accessInfo.isTrial} withNav={showNav} onRequestPurchase={()=>accessInfo.isTrial ? goDirectCheckout("trial_excel_teaser") : setPurchaseOpen(true)} source={`view_${view}`}/>
     : null;
   const excelBeforeContent = false;
   const decorate=(content)=><>
+    {!demo&&accessStatus==="granted"&&accessInfo.isTrial&&<TrialBanner daysRemaining={accessInfo.daysRemaining||15} onBuy={()=>goDirectCheckout("trial_banner")} onOpenTerms={()=>setTermsOpen(true)}/>}
     {showModuleContext&&<ModuleContextBar title={moduleContextTitles[view]} onBack={()=>setView("tools")} onHome={()=>setView("home")}/>}
     {excelBeforeContent&&excelPanel}
     {content}
@@ -15230,7 +15290,8 @@ export default function App(){
     /></Suspense>}
     <PurchaseGateModal open={purchaseOpen} onClose={()=>setPurchaseOpen(false)} initialEmail={initialPurchaseEmail}/>
     <GuideLeadModal open={guideOpen} onClose={()=>setGuideOpen(false)}/>
-    <FullGuideWelcomeModal open={fullGuideWelcomeOpen&&!demo&&accessStatus==="granted"} onClose={dismissFullGuideWelcome} onGoGuide={()=>{dismissFullGuideWelcome("open_guide_module");setView("guia-novios");}}/>
+    <FullGuideWelcomeModal open={fullGuideWelcomeOpen&&!demo&&accessStatus==="granted"&&!accessInfo.isTrial} onClose={dismissFullGuideWelcome} onGoGuide={()=>{dismissFullGuideWelcome("open_guide_module");setView("guia-novios");}}/>
+    <TrialTermsModal open={termsOpen} onClose={()=>setTermsOpen(false)}/>
     <WeddingProfileSetupModal
       open={profileSetupOpen&&!fullGuideWelcomeOpen&&!demo&&accessStatus==="granted"}
       initialForm={form}
@@ -15276,10 +15337,11 @@ export default function App(){
       onTryFree={()=>setView("guided-discovery")}
       onBuy={goDirectCheckout}
       onBack={backToLanding}
+      onOpenTerms={()=>setTermsOpen(true)}
     />);
   }
 
-  if(!demo && accessStatus==="denied") return decorate(<LockedAccessScreen email={user.email||"tu email"} onBuy={goDirectCheckout} onLogout={logout} onCreateAccess={async()=>{await logout();openAuth("login");}}/>);
+  if(!demo && accessStatus==="denied") return decorate(<LockedAccessScreen email={user.email||"tu email"} onBuy={goDirectCheckout} onLogout={logout} onCreateAccess={async()=>{await logout();openAuth("login");}} trialExpired={accessInfo.trialExpired} onOpenTerms={()=>setTermsOpen(true)}/>);
 
   if(view==="free-choice") return decorate(<FreeStartChoice
     onGuided={()=>setView("start")}

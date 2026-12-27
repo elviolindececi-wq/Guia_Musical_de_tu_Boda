@@ -37,6 +37,9 @@ export default async function handler(req, res) {
     if (!accessResponse.ok || !accessPayload?.has_access) {
       return res.status(403).json({ error: "No encontramos una compra activa para esta cuenta." });
     }
+    if (accessPayload?.can_download === false || accessPayload?.is_trial) {
+      return res.status(403).json({ error: "Las descargas en PDF y Excel se habilitan al activar tu acceso definitivo." });
+    }
 
     const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
