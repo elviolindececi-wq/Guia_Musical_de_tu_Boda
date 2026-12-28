@@ -3857,7 +3857,7 @@ function AudioButton({cancion, artista, version, alt}){
 }
 
 
-function PurchaseGateModal({open,onClose,initialEmail=""}){
+function PurchaseGateModal({open,onClose,initialEmail="",isTrial=false,daysRemaining=null}){
   const [name,setName]=useState("");
   const [email,setEmail]=useState(initialEmail||"");
   const [phone,setPhone]=useState("");
@@ -3894,11 +3894,18 @@ function PurchaseGateModal({open,onClose,initialEmail=""}){
     <div className="fu" style={{width:"100%",maxWidth:480,background:"#FBF7EF",borderRadius:24,padding:"clamp(24px,5vw,38px)",boxShadow:"0 30px 90px rgba(0,0,0,.35)",position:"relative"}}>
       <button aria-label="Cerrar" disabled={loading} onClick={onClose} style={{position:"absolute",right:16,top:14,width:38,height:38,borderRadius:999,border:"1px solid rgba(26,26,20,.12)",background:"white",cursor:"pointer",fontSize:"1.2rem"}}>×</button>
       <div className="brand-logo" style={{marginBottom:12}}>El Violín de Ceci</div>
-      <h2 className="brand-title" style={{fontSize:"clamp(1.65rem,5vw,2.15rem)",margin:"0 0 10px"}}>Convertí este avance en tu boda organizada</h2>
-      <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 12px"}}>Ya comprobaste cómo se siente tener decisiones, invitados, presupuesto y proveedores en un solo recorrido. En la prueba los cambios son temporales.</p>
+      <h2 className="brand-title" style={{fontSize:"clamp(1.65rem,5vw,2.15rem)",margin:"0 0 10px"}}>
+        {isTrial ? "Desbloqueá descargas y acceso definitivo" : "Convertí este avance en tu boda organizada"}
+      </h2>
+      <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 12px"}}>
+        {isTrial
+          ? <>Todo lo que cargaste sigue guardado{daysRemaining ? ` (te quedan ${daysRemaining} días de prueba)` : ""}. Activá tu acceso completo para descargar tus Excel, la guía de 55 págs y exportar/imprimir tu boda.</>
+          : "Ya comprobaste cómo se siente tener decisiones, invitados, presupuesto y proveedores en un solo recorrido. En la prueba los cambios son temporales."}
+      </p>
       <div style={{display:"grid",gap:8,margin:"0 0 20px",padding:"13px 14px",background:"rgba(74,94,58,.07)",border:"1px solid rgba(74,94,58,.15)",borderRadius:14,fontFamily:"'Lora',serif",fontSize:".84rem",lineHeight:1.45,color:"rgba(26,26,20,.68)"}}>
-        <span>✓ Guardás tu planificación y continuás desde cualquier dispositivo.</span>
-        <span>✓ Descargás el planificador maestro y plantillas por módulo en Excel.</span>
+        <span>✓ {isTrial ? "Conservás para siempre toda la planificación que ya cargaste." : "Guardás tu planificación y continuás desde cualquier dispositivo."}</span>
+        <span>✓ Descargás el planificador maestro y las 9 plantillas en Excel.</span>
+        <span>✓ Exportás e imprimís tu salón, invitados, presupuesto y timeline en PDF.</span>
         <span>✓ Accedés a la guía completa de 55 páginas.</span>
       </div>
       <input name="app-field-3007" value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre" style={{marginBottom:12}}/>
@@ -4150,11 +4157,6 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
         {mode==="signup"&&<button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Ya activé mi acceso</button>}
         {mode==="forgot"&&<><button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Volver a ingresar</button><button type="button" onClick={()=>{clean();setEmail("");}} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:"rgba(26,26,20,.55)",textDecoration:"underline",cursor:"pointer",padding:6}}>Usar otro email</button></>}
       </div>
-
-      {mode==="login"&&onTryFree&&<div style={{marginTop:22,padding:"17px",background:"rgba(217,184,111,.12)",border:"1px solid rgba(201,169,110,.34)",borderRadius:16,textAlign:"center"}}>
-        <div style={{fontFamily:"'Lora',serif",fontSize:".85rem",lineHeight:1.5,color:"rgba(26,26,20,.62)",marginBottom:10}}>¿Todavía no compraste? Mirá un recorrido breve antes de decidir.</div>
-        <button type="button" className="gbtn" onClick={onTryFree} style={{width:"100%"}}>Explorar la plataforma</button>
-      </div>}
 
       {mode==="signup"&&<p style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.45,color:"rgba(26,26,20,.55)",margin:"14px 0 0"}}>
         7 días gratis sin tarjeta ni cobros automáticos. Si ya compraste, se vincula tu acceso completo.{" "}
@@ -15341,7 +15343,7 @@ export default function App(){
       trackEvent={trackProductEvent}
       purchaseVisible={showUniversalPurchase}
     /></Suspense>}
-    <PurchaseGateModal open={purchaseOpen} onClose={()=>setPurchaseOpen(false)} initialEmail={initialPurchaseEmail}/>
+    <PurchaseGateModal open={purchaseOpen} onClose={()=>setPurchaseOpen(false)} initialEmail={initialPurchaseEmail} isTrial={accessInfo.isTrial} daysRemaining={accessInfo.daysRemaining}/>
     <GuideLeadModal open={guideOpen} onClose={()=>setGuideOpen(false)}/>
     <FullGuideWelcomeModal open={fullGuideWelcomeOpen&&!demo&&accessStatus==="granted"&&!accessInfo.isTrial} onClose={dismissFullGuideWelcome} onGoGuide={()=>{dismissFullGuideWelcome("open_guide_module");setView("guia-novios");}}/>
     <TrialTermsModal open={termsOpen} onClose={()=>setTermsOpen(false)}/>
