@@ -229,7 +229,8 @@ html,body{overscroll-behavior-y:none}
   }
 }
 .auth-card{width:100%;max-width:min(460px,calc(100vw - 32px));background:rgba(251,247,239,.96)!important;backdrop-filter:blur(12px);border:0.5px solid rgba(201,169,110,.4)!important;border-radius:24px!important;padding:clamp(24px,5vw,38px)!important;box-shadow:0 12px 48px rgba(26,20,14,.18)}
-.auth-card input{background:transparent!important;color:#1A1A14!important;border:none!important;border-bottom:1.5px solid rgba(74,94,58,.3)!important;border-radius:0!important;padding:13px 4px!important;font-family:'Lora',serif!important;font-weight:500;box-shadow:none!important}
+.auth-card input:not([type="checkbox"]){background:transparent!important;color:#1A1A14!important;border:none!important;border-bottom:1.5px solid rgba(74,94,58,.3)!important;border-radius:0!important;padding:13px 4px!important;font-family:'Lora',serif!important;font-weight:500;box-shadow:none!important}
+.auth-card input[type="checkbox"]{width:18px!important;height:18px!important;min-height:18px!important;padding:0!important;margin:2px 0 0!important;border:1.5px solid #4A5E3A!important;border-radius:4px!important;accent-color:#4A5E3A!important;appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 auto}
 .auth-card input::placeholder{color:rgba(26,26,20,.35)!important}
 .PhoneInput{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid rgba(74,94,58,.3);padding:7px 2px;margin-bottom:12px}
 .PhoneInput:focus-within{border-bottom-color:#4A5E3A}
