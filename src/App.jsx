@@ -2492,7 +2492,7 @@ function LandingPlanningTastes({onJump,onBuy,trackEvent}){
 
               <p>
                 Cecilia Lezcano es la creadora de El Violín de Ceci
-                y de Tu Boda Organizada · El Sistema de Ceci.
+                y de Tu Boda Organizada.
                 Después de escuchar de cerca las dudas, decisiones,
                 olvidos y tensiones que se repiten en la organización
                 de más de 200 bodas, empezó a transformar esos patrones
@@ -3230,7 +3230,7 @@ function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
       <section className="responsive-shell landing-v11-section landing-v11-offer-section" data-ga-section="offer_price">
         <div className="landing-v11-offer-card">
           <div>
-            <span className="landing-v11-eyebrow">Tu Boda Organizada · El Sistema de Ceci</span>
+            <span className="landing-v11-eyebrow">Tu Boda Organizada</span>
             <h2>Todo esto queda dentro de tu boda.</h2>
             <p className="landing-v11-offer-intro">No es una colección de bonus. Son distintas capas del mismo sistema para que información, decisiones y pendientes tengan un lugar visible.</p>
             <div className="landing-v11-offer-groups">{offerGroups.map(group=><div key={group.title}><strong>{group.title}</strong>{group.items.map(item=><span key={item}>✓ {item}</span>)}</div>)}</div>
@@ -3312,7 +3312,7 @@ function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
 
     <footer className="landing-v11-footer">
       <div className="responsive-shell">
-        <div><div className="brand-logo">El Violín de Ceci</div><span>Tu Boda Organizada · El Sistema de Ceci</span></div>
+        <div><div className="brand-logo">El Violín de Ceci</div><span>Tu Boda Organizada</span></div>
         <button type="button" onClick={()=>login("landing_footer")}>Ya compré / Ingresar</button>
       </div>
     </footer>
