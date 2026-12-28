@@ -3939,11 +3939,12 @@ function TrialTermsModal({open,onClose}){
         <button type="button" onClick={onClose} aria-label="Cerrar" style={{width:32,height:32,borderRadius:999,border:"1px solid rgba(74,94,58,.2)",background:"transparent",fontSize:"1.1rem",cursor:"pointer"}}>×</button>
       </div>
       <div style={{fontFamily:"'Lora',serif",fontSize:".9rem",lineHeight:1.6,color:"rgba(26,26,20,.82)",display:"flex",flexDirection:"column",gap:10}}>
-        <p style={{margin:0}}><strong>1. Duración y sin cobros automáticos:</strong> La prueba gratuita dura <strong>7 días corridos</strong> desde la creación de tu cuenta. No solicitamos tarjeta de crédito ni realizamos cobros automáticos al finalizar el período.</p>
-        <p style={{margin:0}}><strong>2. Qué incluye la prueba:</strong> Durante los 7 días podés usar la plataforma web interactiva (invitados, mesas, presupuesto, checklist, timeline y guía musical). Las descargas de la Guía Completa en PDF, las 9 plantillas Excel y las exportaciones/impresiones se habilitan al activar el acceso definitivo.</p>
-        <p style={{margin:0}}><strong>3. Fin de la prueba y conservación de datos:</strong> Al cumplirse el día 7, al abrir la app verás la opción de activar tu acceso definitivo por <strong>{PURCHASE_PRICE_LABEL}</strong> (pago único en Hotmart) para seguir usando y conservar todos los datos que cargaste. Guardamos tus datos por al menos 90 días por si decidís activar después.</p>
-        <p style={{margin:0}}><strong>4. Usuarios actuales y compras previas:</strong> Quienes ya adquirieron el acceso o contaban con cuenta previa mantienen su acceso completo permanente sin cambios.</p>
-        <p style={{margin:0}}><strong>5. Uso personal y reembolso:</strong> El acceso es personal para la organización de tu boda (prohibida su reventa o distribución). Las compras realizadas por Hotmart cuentan con la garantía de reembolso vigente en la plataforma.</p>
+        <p style={{margin:0}}><strong>1. Duración y sin cobros automáticos:</strong> La prueba gratuita dura <strong>7 días corridos</strong> desde el registro de tu cuenta (una prueba por persona/email). No solicitamos tarjeta de crédito ni realizamos cobros automáticos al finalizar el período.</p>
+        <p style={{margin:0}}><strong>2. Alcance de la prueba:</strong> Durante los 7 días podés usar la plataforma web interactiva (invitados, mesas, presupuesto, checklist, timeline y guía musical). Las descargas de la Guía Completa en PDF, las 9 plantillas Excel y las exportaciones/impresiones se habilitan únicamente al activar el acceso definitivo.</p>
+        <p style={{margin:0}}><strong>3. Fin de la prueba y conservación de datos:</strong> Al cumplirse el día 7, el acceso se suspende y al abrir la app se te ofrecerá activar tu acceso definitivo por <strong>{PURCHASE_PRICE_LABEL}</strong> (pago único en Hotmart) para seguir usando la plataforma y conservar tus datos. Resguardamos la información cargada por un mínimo de 90 días por si decidís activar después; podés solicitar la eliminación de tu cuenta escribiendo a soporte.</p>
+        <p style={{margin:0}}><strong>4. Usuarios actuales y compras previas:</strong> Quienes ya adquirieron el producto o contaban con cuenta previa mantienen su acceso completo permanente sin cambios.</p>
+        <p style={{margin:0}}><strong>5. Propiedad intelectual y uso personal:</strong> La plataforma, diseños, guías y plantillas son propiedad de El Violín de Ceci. El acceso es personal e intransferible para la organización de tu boda; queda prohibida su reventa, copia masiva o distribución comercial.</p>
+        <p style={{margin:0}}><strong>6. Privacidad, responsabilidad y reembolsos:</strong> Tus datos se utilizan exclusivamente para brindarte el servicio dentro de la aplicación y enviarte notificaciones operativas sobre tu cuenta. Las calculadoras y estimaciones son orientativas. Las compras se procesan a través de Hotmart y se rigen por su garantía de reembolso vigente. El Violín de Ceci podrá actualizar o mejorar las funcionalidades del servicio en cualquier momento.</p>
       </div>
       <button type="button" className="pbtn" onClick={onClose} style={{width:"100%",marginTop:18}}>Entendido</button>
     </div>
@@ -3988,6 +3989,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
   const [password,setPassword]=useState("");
   const [newPassword,setNewPassword]=useState("");
   const [showPassword,setShowPassword]=useState(false);
+  const [acceptedTerms,setAcceptedTerms]=useState(false);
   const [loading,setLoading]=useState(false);
   const [msg,setMsg]=useState("");
   const [err,setErr]=useState(initialError || "");
@@ -4012,6 +4014,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
   const signUp=async()=>{
     clean();
     if(!supabase) return setErr("No está configurada la conexión con Supabase.");
+    if(!acceptedTerms) return setErr("Tenés que aceptar las bases y condiciones para crear tu cuenta.");
     if(!email || !password) return setErr("Completá email y contraseña.");
     if(password.length<6) return setErr("La contraseña debe tener al menos 6 caracteres.");
     setLoading(true);
@@ -4045,6 +4048,21 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
     const { error } = await supabase.auth.signInWithPassword({email:email.toLowerCase().trim(),password});
     setLoading(false);
     if(error) return setErr("El email o la contraseña no coinciden. Podés volver a intentar o recuperar tu contraseña.");
+  };
+
+  const signInWithGoogle=async()=>{
+    clean();
+    if(!supabase) return setErr("No está configurada la conexión con Supabase.");
+    if(mode==="signup" && !acceptedTerms) return setErr("Tenés que aceptar las bases y condiciones antes de continuar con Google.");
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider:"google",
+      options:{ redirectTo:`${window.location.origin}/?modo=ingresar` }
+    });
+    if(error){
+      setLoading(false);
+      setErr("No pudimos iniciar sesión con Google. Probá con tu email y contraseña.");
+    }
   };
 
   const forgot=async()=>{
@@ -4105,11 +4123,23 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
         <button type="button" onClick={()=>setShowPassword(v=>!v)} style={{position:"absolute",right:2,bottom:9,background:"transparent",border:"none",fontFamily:"'Lora',serif",fontSize:".76rem",fontWeight:700,color:"#4A5E3A",cursor:"pointer",padding:6}}>{showPassword?"Ocultar":"Ver"}</button>
       </div>}
 
+      {mode==="signup"&&<label style={{display:"flex",alignItems:"flex-start",gap:9,textAlign:"left",fontFamily:"'Lora',serif",fontSize:".8rem",lineHeight:1.45,color:"rgba(26,26,20,.78)",margin:"0 0 14px",cursor:"pointer"}}>
+        <input type="checkbox" checked={acceptedTerms} onChange={e=>setAcceptedTerms(e.target.checked)} style={{width:17,height:17,marginTop:2,accentColor:"#4A5E3A",cursor:"pointer",flex:"0 0 auto"}}/>
+        <span>Acepto las{" "}
+          <button type="button" onClick={(e)=>{e.preventDefault();onOpenTerms?.();}} style={{background:"transparent",border:"none",padding:0,color:"#4A5E3A",fontWeight:700,textDecoration:"underline",fontFamily:"inherit",fontSize:"inherit",cursor:"pointer"}}>bases y condiciones</button>
+          {" "}de la prueba gratuita (7 días sin tarjeta ni cobros automáticos).
+        </span>
+      </label>}
+
       {err&&<p role="alert" style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"#B5443A",background:"rgba(181,68,58,.07)",borderRadius:10,padding:"10px 12px",lineHeight:1.5,margin:"0 0 12px"}}>{err}</p>}
       {msg&&<p role="status" style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"#31512C",background:"rgba(74,94,58,.08)",borderRadius:10,padding:"10px 12px",lineHeight:1.5,margin:"0 0 12px"}}>{msg}</p>}
 
       {mode==="login"&&<button className="pbtn" disabled={loading} onClick={signIn} style={{width:"100%"}}>{loading?"Ingresando...":"Ingresar a mi cuenta →"}</button>}
       {mode==="signup"&&<button className="pbtn" disabled={loading} onClick={signUp} style={{width:"100%"}}>{loading?"Creando cuenta...":"Comenzar prueba gratis →"}</button>}
+      {(mode==="login"||mode==="signup")&&<button type="button" className="gbtn" disabled={loading} onClick={signInWithGoogle} style={{width:"100%",marginTop:10,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/></svg>
+        <span>Continuar con Google</span>
+      </button>}
       {mode==="forgot"&&<button className="pbtn" disabled={loading} onClick={forgot} style={{width:"100%"}}>{loading?"Enviando...":"Enviar enlace de recuperación →"}</button>}
       {mode==="update"&&<button className="pbtn" disabled={loading} onClick={updatePassword} style={{width:"100%"}}>{loading?"Guardando...":"Guardar nueva contraseña →"}</button>}
 
