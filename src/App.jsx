@@ -2814,7 +2814,7 @@ function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
           <div className="landing-v11-hero-copy">
             <span className="landing-v11-kicker">✦ Tu planeador de bodas digital</span>
             <h1>El Kit para organizar tu boda <em>sin estrés y sin pasarte del presupuesto.</em></h1>
-            <p className="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>15 días gratis sin tarjeta</b> · luego <b>USD {PURCHASE_PRICE_USD} pago único</b>{XMAS_PROMO_ACTIVE&&<span> · <s>USD {PURCHASE_PRICE_FULL_USD}</s> hasta el 31/12</span>}</p>
+            <p className="tbo-hero-offer">App + guía de 55 págs + 9 Excel · <b>Prueba gratis sin tarjeta</b> · luego <b>USD {PURCHASE_PRICE_USD} pago único</b>{XMAS_PROMO_ACTIVE&&<span> · <s>USD {PURCHASE_PRICE_FULL_USD}</s> hasta el 31/12</span>}</p>
             <button type="button" className="tbo-hero-card" onClick={()=>tutorial("landing_hero_card")} aria-label="Ver cómo funciona Tu Boda Organizada por dentro">
               <img src="/landing/tu-boda-organizada-screens-m.webp" alt="Pantallas de Tu Boda Organizada: inicio, checklist, presupuesto y salón" width="720" height="327" fetchPriority="high" loading="eager" decoding="async"/>
               <span className="tbo-hero-card-pill"><i aria-hidden="true">▶</i> Ver la app por dentro</span>
@@ -2822,7 +2822,7 @@ function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
             <p className="tbo-hero-sub">Basado en entrevistas a <strong>más de 100 novias reales</strong>: evitá los errores que más plata y paz te cuestan y controlá invitados, pagos, mesas y música en un solo lugar.</p>
             <div className="landing-v11-hero-buy">
               <button type="button" className="landing-v11-primary landing-v11-hero-cta" onClick={()=>onStartTrial?onStartTrial("landing_hero"):login("landing_hero")} style={{background:"#4A5E3A",borderColor:"#4A5E3A"}}>
-                <span>Probar 15 días gratis (sin tarjeta) →</span>
+                <span>Probar gratis (sin tarjeta) →</span>
               </button>
               <button type="button" ref={heroCtaRef} className="landing-v11-primary landing-v11-hero-cta" onClick={()=>buy("landing_hero")} aria-busy={buyBusy==="landing_hero"?"true":undefined} style={{marginTop:10}}>
                 <span>{buyBusy==="landing_hero"?"Abriendo el pago seguro…":<>Comprar acceso full · USD {PURCHASE_PRICE_USD} →</>}</span>
@@ -3939,9 +3939,9 @@ function TrialTermsModal({open,onClose}){
         <button type="button" onClick={onClose} aria-label="Cerrar" style={{width:32,height:32,borderRadius:999,border:"1px solid rgba(74,94,58,.2)",background:"transparent",fontSize:"1.1rem",cursor:"pointer"}}>×</button>
       </div>
       <div style={{fontFamily:"'Lora',serif",fontSize:".9rem",lineHeight:1.6,color:"rgba(26,26,20,.82)",display:"flex",flexDirection:"column",gap:10}}>
-        <p style={{margin:0}}><strong>1. Duración y sin cobros automáticos:</strong> La prueba gratuita dura <strong>15 días corridos</strong> desde la creación de tu cuenta. No solicitamos tarjeta de crédito ni realizamos cobros automáticos al finalizar el período.</p>
-        <p style={{margin:0}}><strong>2. Qué incluye la prueba:</strong> Durante los 15 días podés usar la plataforma web interactiva (invitados, mesas, presupuesto, checklist, timeline y guía musical). Las descargas de la Guía Completa en PDF y las 9 plantillas Excel se habilitan al activar el acceso definitivo.</p>
-        <p style={{margin:0}}><strong>3. Fin de la prueba y conservación de datos:</strong> Al cumplirse los 15 días, al abrir la app verás la opción de activar tu acceso definitivo por <strong>{PURCHASE_PRICE_LABEL}</strong> (pago único en Hotmart). Conservamos los datos cargados de tu boda por al menos 90 días para que no pierdas tu avance si decidís activar después.</p>
+        <p style={{margin:0}}><strong>1. Duración y sin cobros automáticos:</strong> La prueba gratuita dura <strong>7 días corridos</strong> desde la creación de tu cuenta. No solicitamos tarjeta de crédito ni realizamos cobros automáticos al finalizar el período.</p>
+        <p style={{margin:0}}><strong>2. Qué incluye la prueba:</strong> Durante los 7 días podés usar la plataforma web interactiva (invitados, mesas, presupuesto, checklist, timeline y guía musical). Las descargas de la Guía Completa en PDF, las 9 plantillas Excel y las exportaciones/impresiones se habilitan al activar el acceso definitivo.</p>
+        <p style={{margin:0}}><strong>3. Fin de la prueba y conservación de datos:</strong> Al cumplirse el día 7, al abrir la app verás la opción de activar tu acceso definitivo por <strong>{PURCHASE_PRICE_LABEL}</strong> (pago único en Hotmart) para seguir usando y conservar todos los datos que cargaste. Guardamos tus datos por al menos 90 días por si decidís activar después.</p>
         <p style={{margin:0}}><strong>4. Usuarios actuales y compras previas:</strong> Quienes ya adquirieron el acceso o contaban con cuenta previa mantienen su acceso completo permanente sin cambios.</p>
         <p style={{margin:0}}><strong>5. Uso personal y reembolso:</strong> El acceso es personal para la organización de tu boda (prohibida su reventa o distribución). Las compras realizadas por Hotmart cuentan con la garantía de reembolso vigente en la plataforma.</p>
       </div>
@@ -3953,7 +3953,7 @@ function TrialTermsModal({open,onClose}){
 function TrialBanner({daysRemaining,onBuy,onOpenTerms}){
   const label = daysRemaining===1 ? "Último día de prueba gratis" : `Prueba gratis · Te quedan ${daysRemaining} días`;
   return <div className="no-print" style={{background:"linear-gradient(90deg, rgba(217,184,111,.22), rgba(74,94,58,.12))",borderBottom:"1px solid rgba(201,169,110,.38)",padding:"9px 14px",display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"center",gap:"8px 14px",fontFamily:"'Lora',serif",fontSize:".83rem",color:"#1A1A14"}}>
-    <span>⏳ <strong>{label}</strong> · Descargas PDF/Excel al activar</span>
+    <span>⏳ <strong>{label}</strong> · Descargas y exportación al activar</span>
     <button type="button" onClick={onBuy} style={{border:"none",borderRadius:999,background:"#4A5E3A",color:"#FFFDF8",padding:"5px 13px",fontFamily:"'Lora',serif",fontSize:".78rem",fontWeight:700,cursor:"pointer"}}>Activar acceso full · {PURCHASE_PRICE_LABEL} →</button>
     <button type="button" onClick={onOpenTerms} style={{border:"none",background:"transparent",color:"rgba(26,26,20,.62)",textDecoration:"underline",fontFamily:"'Lora',serif",fontSize:".76rem",cursor:"pointer",padding:0}}>Bases y condiciones</button>
   </div>;
@@ -3964,11 +3964,11 @@ function LockedAccessScreen({email,onBuy,onLogout,onCreateAccess,trialExpired=fa
     <div className="fu auth-card" style={{textAlign:"center"}}>
       <div className="brand-logo" style={{marginBottom:14}}>El Violín de Ceci</div>
       <h1 className="brand-title" style={{fontSize:"clamp(1.8rem,6vw,2.35rem)",margin:"0 0 10px"}}>
-        {trialExpired ? "Tu prueba gratis de 15 días terminó" : "Tu cuenta todavía no está habilitada"}
+        {trialExpired ? "Tu prueba gratis terminó" : "Tu cuenta todavía no está habilitada"}
       </h1>
       <p className="brand-copy" style={{fontSize:"1rem",margin:"0 0 22px"}}>
         {trialExpired
-          ? <>Todo lo que cargaste de tu boda sigue guardado para <strong>{email}</strong>. Activá tu acceso definitivo para seguir organizando y descargar la guía completa y los 9 Excel.</>
+          ? <>Todo lo que cargaste de tu boda sigue guardado para <strong>{email}</strong>. Activá tu acceso definitivo para seguir organizando, conservar tus datos y descargar la guía completa y los 9 Excel.</>
           : <>No encontramos una compra aprobada para <strong>{email}</strong>. Si acabás de pagar, esperá la confirmación de Hotmart y volvé a entrar con el mismo email.</>}
       </p>
       <button className="pbtn" onClick={onBuy} style={{width:"100%",marginBottom:10}}>
@@ -4079,8 +4079,8 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
     if(mode==="update") return updatePassword();
   };
 
-  const title = mode==="signup" ? "Empezá tus 15 días gratis" : mode==="forgot" ? "Recuperar contraseña" : mode==="update" ? "Crear nueva contraseña" : "Ingresá a tu cuenta";
-  const subtitle = mode==="signup" ? "Creá tu contraseña sin tarjeta y organizá tu boda hoy. Si ya compraste en Hotmart, usá el mismo email." : mode==="forgot" ? "Te enviaremos un enlace para que puedas volver a ingresar." : mode==="update" ? "Definí una nueva contraseña para recuperar tu cuenta." : "Usá el mismo email y la contraseña que elegiste al registrarte.";
+  const title = mode==="signup" ? "Empezá tu prueba gratis" : mode==="forgot" ? "Recuperar contraseña" : mode==="update" ? "Crear nueva contraseña" : "Ingresá a tu cuenta";
+  const subtitle = mode==="signup" ? "Creá tu contraseña sin tarjeta (7 días gratis) y organizá tu boda hoy. Si ya compraste en Hotmart, usá el mismo email." : mode==="forgot" ? "Te enviaremos un enlace para que puedas volver a ingresar." : mode==="update" ? "Definí una nueva contraseña para recuperar tu cuenta." : "Usá el mismo email y la contraseña que elegiste al registrarte.";
 
   return <div className="auth-floral-bg" style={{minHeight:"100svh",display:"flex",alignItems:"center",justifyContent:"center",padding:"clamp(18px,4vw,42px)"}}>
     <div className="fu auth-card" onKeyDown={e=>{if(e.key==="Enter"&&e.target?.tagName!=="BUTTON")submitCurrent();}} style={{textAlign:"center",position:"relative",zIndex:1}}>
@@ -4109,14 +4109,14 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
       {msg&&<p role="status" style={{fontFamily:"'Lora',serif",fontSize:".9rem",color:"#31512C",background:"rgba(74,94,58,.08)",borderRadius:10,padding:"10px 12px",lineHeight:1.5,margin:"0 0 12px"}}>{msg}</p>}
 
       {mode==="login"&&<button className="pbtn" disabled={loading} onClick={signIn} style={{width:"100%"}}>{loading?"Ingresando...":"Ingresar a mi cuenta →"}</button>}
-      {mode==="signup"&&<button className="pbtn" disabled={loading} onClick={signUp} style={{width:"100%"}}>{loading?"Creando cuenta...":"Comenzar 15 días gratis →"}</button>}
+      {mode==="signup"&&<button className="pbtn" disabled={loading} onClick={signUp} style={{width:"100%"}}>{loading?"Creando cuenta...":"Comenzar prueba gratis →"}</button>}
       {mode==="forgot"&&<button className="pbtn" disabled={loading} onClick={forgot} style={{width:"100%"}}>{loading?"Enviando...":"Enviar enlace de recuperación →"}</button>}
       {mode==="update"&&<button className="pbtn" disabled={loading} onClick={updatePassword} style={{width:"100%"}}>{loading?"Guardando...":"Guardar nueva contraseña →"}</button>}
 
       {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("forgot");}} style={{background:"transparent",border:"none",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".9rem",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:3,marginTop:14}}>Olvidé mi contraseña</button>}
 
       <div style={{marginTop:18,paddingTop:16,borderTop:"1px solid rgba(201,169,110,.18)",display:"flex",flexDirection:"column",gap:9}}>
-        {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("signup");}} style={{width:"100%",minHeight:52,border:"1.5px solid rgba(74,94,58,.48)",borderRadius:999,background:"rgba(74,94,58,.06)",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".94rem",fontWeight:800,cursor:"pointer"}}>Es mi primera vez: probar 15 días gratis →</button>}
+        {mode==="login"&&<button type="button" onClick={()=>{clean();setMode("signup");}} style={{width:"100%",minHeight:52,border:"1.5px solid rgba(74,94,58,.48)",borderRadius:999,background:"rgba(74,94,58,.06)",color:"#4A5E3A",fontFamily:"'Lora',serif",fontSize:".94rem",fontWeight:800,cursor:"pointer"}}>Es mi primera vez: probar gratis →</button>}
         {mode==="signup"&&<button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Ya activé mi acceso</button>}
         {mode==="forgot"&&<><button className="gbtn" onClick={()=>{clean();setMode("login");}} style={{width:"100%"}}>Volver a ingresar</button><button type="button" onClick={()=>{clean();setEmail("");}} style={{background:"transparent",border:"none",fontFamily:"'Lora',serif",color:"rgba(26,26,20,.55)",textDecoration:"underline",cursor:"pointer",padding:6}}>Usar otro email</button></>}
       </div>
@@ -4127,7 +4127,7 @@ function AuthScreen({ initialMode="login", initialError="", initialEmail="", onP
       </div>}
 
       {mode==="signup"&&<p style={{fontFamily:"'Lora',serif",fontSize:".74rem",lineHeight:1.45,color:"rgba(26,26,20,.55)",margin:"14px 0 0"}}>
-        15 días gratis sin tarjeta ni cobros automáticos. Si ya compraste, se vincula tu acceso completo.{" "}
+        7 días gratis sin tarjeta ni cobros automáticos. Si ya compraste, se vincula tu acceso completo.{" "}
         {onOpenTerms&&<button type="button" onClick={onOpenTerms} style={{background:"transparent",border:"none",padding:0,color:"#4A5E3A",textDecoration:"underline",fontFamily:"inherit",fontSize:"inherit",cursor:"pointer"}}>Ver bases y condiciones</button>}
       </p>}
       {onBuy&&<div className="auth-purchase-cta">
@@ -14594,6 +14594,26 @@ export default function App(){
     return()=>document.removeEventListener("click",onDemoAction,true);
   },[user?.id]);
 
+  // Bloquea exportación, descarga e impresión durante los 7 días de prueba gratis.
+  useEffect(()=>{
+    if(!user || isDemoUser(user) || accessStatus!=="granted" || !accessInfo.isTrial) return;
+    const normalize=(value)=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const onTrialExport=(event)=>{
+      const control=event.target?.closest?.("button, a, label");
+      if(!control || control.closest?.('[data-purchase-gate="true"]')) return;
+      const text=normalize(control.innerText || control.textContent || control.getAttribute?.("aria-label"));
+      if(!text) return;
+      if(/\b(exportar|descargar|imprimir|pdf)\b/.test(text)){
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        setPurchaseOpen(true);
+      }
+    };
+    document.addEventListener("click",onTrialExport,true);
+    return()=>document.removeEventListener("click",onTrialExport,true);
+  },[user?.id,accessStatus,accessInfo.isTrial]);
+
   // ─── Auth de Supabase ─────────────────────────────────────────────────────
   useEffect(()=>{
     if(!supabase){ setAuthLoading(false); return; }
@@ -15269,7 +15289,7 @@ export default function App(){
     : null;
   const excelBeforeContent = false;
   const decorate=(content)=><>
-    {!demo&&accessStatus==="granted"&&accessInfo.isTrial&&<TrialBanner daysRemaining={accessInfo.daysRemaining||15} onBuy={()=>goDirectCheckout("trial_banner")} onOpenTerms={()=>setTermsOpen(true)}/>}
+    {!demo&&accessStatus==="granted"&&accessInfo.isTrial&&<TrialBanner daysRemaining={accessInfo.daysRemaining||7} onBuy={()=>goDirectCheckout("trial_banner")} onOpenTerms={()=>setTermsOpen(true)}/>}
     {showModuleContext&&<ModuleContextBar title={moduleContextTitles[view]} onBack={()=>setView("tools")} onHome={()=>setView("home")}/>}
     {excelBeforeContent&&excelPanel}
     {content}

@@ -1,7 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 
 const PRODUCT_CODE = process.env.HOTMART_PRODUCT_CODE || 'W106077396L';
-const TRIAL_DAYS = 15;
+const TRIAL_DAYS = 7;
 const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
 const TRIAL_LAUNCH_AT = Date.parse(process.env.TRIAL_LAUNCH_AT || '2026-12-27T00:00:00Z');
 

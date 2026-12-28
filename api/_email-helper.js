@@ -69,11 +69,11 @@ async function sendTrialWelcomeEmail({ to, name }) {
 
   return sendTransactionalEmail({
     to,
-    subject: '¡Tu prueba gratis de 15 días en Tu Boda Organizada ya está lista!',
+    subject: '¡Tu prueba gratis en Tu Boda Organizada ya está lista!',
     html: `
       <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:28px 20px;color:#2c221e;background:#fcf9f5;border-radius:14px;">
         <p style="font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#9d7635;margin:0 0 8px;">El Violín de Ceci</p>
-        <h1 style="font-size:24px;margin:0 0 14px;color:#2c221e;">${greeting} Empezaron tus 15 días gratis</h1>
+        <h1 style="font-size:24px;margin:0 0 14px;color:#2c221e;">${greeting} Empezaron tus 7 días gratis</h1>
         <p style="font-size:15px;line-height:1.6;margin:0 0 16px;">
           Ya podés organizar tu boda en la plataforma: invitados, mesas del salón, presupuesto, checklist, timeline y guía musical. Sin tarjeta y sin cobros automáticos.
         </p>
@@ -83,7 +83,7 @@ async function sendTrialWelcomeEmail({ to, name }) {
           </a>
         </p>
         <p style="font-size:13px;line-height:1.5;color:#6e625c;margin:18px 0 0;">
-          Cuando terminen los 15 días, todo lo que cargaste seguirá guardado y podrás activar el acceso definitivo (USD 37 pago único) para seguir usando la app y descargar la guía completa y los 9 Excel.
+          Cuando terminen los 7 días, todo lo que cargaste seguirá guardado y podrás activar el acceso definitivo (USD 37 pago único) para seguir usando la app y descargar la guía completa y los 9 Excel.
         </p>
       </div>
     `,

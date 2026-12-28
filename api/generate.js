@@ -17,7 +17,7 @@ async function requireProductAccess(req) {
       ok: false,
       status: 403,
       message: access.trial_expired
-        ? 'Tu prueba gratis de 15 días terminó. Activá tu acceso definitivo para seguir generando.'
+        ? 'Tu prueba gratis de 7 días terminó. Activá tu acceso definitivo para seguir generando.'
         : 'La compra todavía no está habilitada para esta cuenta.',
     };
   }
