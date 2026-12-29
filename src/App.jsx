@@ -14731,6 +14731,7 @@ export default function App(){
           try{
             if(localStorage.getItem(welcomeSentKey)!=="1"){
               localStorage.setItem(welcomeSentKey,"1");
+              trackProductEvent("sign_up",{method:user?.app_metadata?.provider||"email",trial_days:7,plan:"free_trial"});
               fetch("/api/trial-welcome",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
             }
           }catch(e){}
