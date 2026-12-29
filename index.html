@@ -223,10 +223,9 @@
         el.addEventListener('click', function(e){
           var t = e.target.closest && e.target.closest('[data-shell-intent]');
           if (!t) {
-            // Toques en el título o los textos del hero: en vez de un clic muerto, resaltamos el botón de compra.
+            // Toques en el título o los textos del hero: guardamos intención de prueba gratis para evitar clics muertos.
             if (e.target.closest && e.target.closest('.landing-v11-hero') && !e.target.closest('a,button')) {
-              var cta = el.querySelector('.landing-v11-hero-cta');
-              if (cta) { cta.classList.remove('is-nudge'); void cta.offsetWidth; cta.classList.add('is-nudge'); }
+              window.__tboShellIntent = 'trial';
               window.__tboShellNudges = (window.__tboShellNudges || 0) + 1;
             }
             return;

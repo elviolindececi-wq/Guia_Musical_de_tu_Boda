@@ -2701,17 +2701,18 @@ function Landing({onDiscover,onLogin,onStartTrial,onBuy,onGuide}){
   const heroTap = (e) => {
     const t = e.target;
     if(!t || !t.closest || t.closest("a,button,input,label")) return;
-    const cta = heroCtaRef.current;
-    if(cta){ cta.classList.remove("is-nudge"); void cta.offsetWidth; cta.classList.add("is-nudge"); }
     heroTaps.current += 1;
-    if(heroTaps.current===1 || heroTaps.current===3) trackProductEvent("landing_hero_text_tap",{taps:heroTaps.current, element:(t.tagName||"").toLowerCase()});
+    trackProductEvent("landing_hero_text_tap",{taps:heroTaps.current, element:(t.tagName||"").toLowerCase()});
+    if(onStartTrial) onStartTrial("landing_hero_tap");
+    else tutorial("landing_hero_tap");
   };
 
   // Reemplaza el hero estático de index.html (pintado antes del JS) y ejecuta lo que se haya tocado mientras cargaba.
   useLayoutEffect(()=>{
     const intent = window.__tboTakeShellIntent?.();
     window.__tboHideShell?.();
-    if(intent==="buy") buy("landing_hero_shell");
+    if(intent==="trial") onStartTrial?.("landing_hero_shell");
+    else if(intent==="buy") buy("landing_hero_shell");
     else if(intent==="howto") window.setTimeout(()=>tutorial("landing_hero_shell"),0);
     else if(intent==="login") login("landing_hero_shell");
     else if(intent==="budget") window.setTimeout(()=>openBudget50("landing_hero_shell"),0);
